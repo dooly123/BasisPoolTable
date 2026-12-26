@@ -87,6 +87,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
     private float cueLlposX, cueLlposY, cueLlposZ, cueDirX, cueDirY, cueDirZ, cueHitX, cueHitY, cueHitZ, cue_fdir;
     private float cueJX, cueJY, cueJZ, cueQX, cueQY, cueQZ, cueA, cueB, cueC, cueTheta, cueCos, cueSin;
     private float qrx, qry, qrz;
+    private float rqx, rqy, rqz, rqw;
     private float[] ray = new float[BasisSphereCastShim.RayLength];
     private float tenToMinus3;
 
@@ -127,7 +128,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         if (!table.isLocalSimulationRunning) return;
 
-        float newAccumulatedTime = accumulatedTime + Time.fixedDeltaTime;
+        float newAccumulatedTime = (float)(accumulatedTime + Time.fixedDeltaTime);
         if (newAccumulatedTime < 0f) newAccumulatedTime = 0f;
         else if (newAccumulatedTime > maxDelta) newAccumulatedTime = maxDelta;
         if (newAccumulatedTime >= k_FIXED_TIME_STEP)
@@ -138,7 +139,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 table._BeginPerf(table.PERF_PHYSICS_MAIN);
                 tickOnce();
                 table._EndPerf(table.PERF_PHYSICS_MAIN);
-                newAccumulatedTime -= k_FIXED_TIME_STEP;
+                newAccumulatedTime = (float)(newAccumulatedTime - k_FIXED_TIME_STEP);
             }
             storeAll();
             BasisTransformBatchShim.RotateWorld(ballTransforms, space, rotX, rotY, rotZ);
@@ -214,8 +215,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
                     float deltaTime = moveTimeLeft;
                     float startX = px[i], startY = py[i], startZ = pz[i];
 
-                    float mx = vx[i] * deltaTime, my = vy[i] * deltaTime, mz = vz[i] * deltaTime;
-                    float msq = mx * mx + my * my + mz * mz;
+                    float mx = (float)(vx[i] * deltaTime), my = (float)(vy[i] * deltaTime), mz = (float)(vz[i] * deltaTime);
+                    float msq = (float)((float)((float)(mx * mx) + (float)(my * my)) + (float)(mz * mz));
                     if (msq != 0)
                     {
                         calculateDeltaPosition(sn_pocketed, i, deltaTime, ref predictedHitBall, collidedBall > -2, inPocketBounds[i] != 0);
@@ -234,7 +235,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
                     float cvx = vx[i], cvy = vy[i], cvz = vz[i];
                     float cwx = wx[i], cwy = wy[i], cwz = wz[i];
-                    if (!(cvx * cvx + cvy * cvy + cvz * cvz < k_EQUAL_SQ) || !(cwx * cwx + cwy * cwy + cwz * cwz < k_EQUAL_SQ))
+                    if (!((float)((float)((float)(cvx * cvx) + (float)(cvy * cvy)) + (float)(cvz * cvz)) < k_EQUAL_SQ) || !((float)((float)((float)(cwx * cwx) + (float)(cwy * cwy)) + (float)(cwz * cwz)) < k_EQUAL_SQ))
                     {
                         bool hitCushion;
                         if (is4Ball)
@@ -248,12 +249,12 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
                         if (predictedHitBall != -1 || hitCushion)
                         {
-                            float ax = px[i] - startX, ay = py[i] - startY, az = pz[i] - startZ;
-                            float actualMoveDistance = Mathf.Sqrt(ax * ax + ay * ay + az * az);
+                            float ax = (float)(px[i] - startX), ay = (float)(py[i] - startY), az = (float)(pz[i] - startZ);
+                            float actualMoveDistance = Mathf.Sqrt((float)((float)(ax * ax) + (float)(ay * ay)) + (float)(az * az));
                             if (msq == 0)
                                 moveTimeLeft = 0;
                             else
-                                moveTimeLeft *= 1 - (actualMoveDistance / Mathf.Sqrt(msq));
+                                moveTimeLeft = (float)(moveTimeLeft * (float)(1 - (float)(actualMoveDistance / Mathf.Sqrt(msq))));
                         }
                         else moveTimeLeft = 0;
 
@@ -295,7 +296,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         if (!ballsMoving)
         {
-            if (Time.time - pocketedTime > 1f)
+            if ((float)(Time.time - pocketedTime) > 1f)
             {
                 triggerSimulationEnded();
                 return;
@@ -315,9 +316,9 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 {
                     ball_bit <<= 1;
                     if ((ball_bit & sn_pocketed) > 0U) continue;
-                    float ddx = cueX - px[i];
-                    float ddz = cueZ - pz[i];
-                    if (Mathf.Sqrt(ddx * ddx + ddz * ddz) < k_BALL_DIAMETRE)
+                    float ddx = (float)(cueX - px[i]);
+                    float ddz = (float)(cueZ - pz[i]);
+                    if (Mathf.Sqrt((float)(ddx * ddx) + (float)(ddz * ddz)) < k_BALL_DIAMETRE)
                     {
                         jumpShotFlewOver = true;
                         flewOverThisFrame = true;
@@ -335,14 +336,14 @@ public class AdvancedPhysicsManager : MonoBehaviour
     private void calculateDeltaPosition(uint sn_pocketed, int id, float timeStep, ref int predictedHitBall, bool doTable, bool inPocket)
     {
         float posX = px[id], posY = py[id], posZ = pz[id];
-        float odX = vx[id] * timeStep, odY = vy[id] * timeStep, odZ = vz[id] * timeStep;
-        float odSq = odX * odX + odY * odY + odZ * odZ;
+        float odX = (float)(vx[id] * timeStep), odY = (float)(vy[id] * timeStep), odZ = (float)(vz[id] * timeStep);
+        float odSq = (float)((float)((float)(odX * odX) + (float)(odY * odY)) + (float)(odZ * odZ));
         if (odSq < k_EQUAL_SQ)
         {
             dX = odX; dY = odY; dZ = odZ;
             return;
         }
-        float reachSq = odSq * 1.002f;
+        float reachSq = (float)(odSq * 1.002f);
         float[] r = ray;
         r[BasisSphereCastShim.RayOriginX] = posX;
         r[BasisSphereCastShim.RayOriginY] = posY;
@@ -372,15 +373,15 @@ public class AdvancedPhysicsManager : MonoBehaviour
         {
             float sx = posX >= 0F ? 1F : -1F;
             float sz = posZ >= 0F ? 1F : -1F;
-            float nvX = nX * sx, nvY = nY * 1f, nvZ = nZ * sz;
+            float nvX = (float)(nX * sx), nvY = (float)(nY * 1f), nvZ = (float)(nZ * sz);
             if (inPocket)
             {
-                float aX = posX * sx, aY = posY * 1f, aZ = posZ * sz;
+                float aX = (float)(posX * sx), aY = (float)(posY * 1f), aZ = (float)(posZ * sz);
 
-                float e1x = aX - vEx, e1y = aY - vEy, e1z = aZ - vEz;
-                float f1x = aX - vFx, f1y = aY - vFy, f1z = aZ - vFz;
+                float e1x = (float)(aX - vEx), e1y = (float)(aY - vEy), e1z = (float)(aZ - vEz);
+                float f1x = (float)(aX - vFx), f1y = (float)(aY - vFy), f1z = (float)(aZ - vFz);
                 float ppX, ppY, ppZ, pocketRad;
-                if (e1x * e1x + e1y * e1y + e1z * e1z < f1x * f1x + f1y * f1y + f1z * f1z)
+                if ((float)((float)((float)(e1x * e1x) + (float)(e1y * e1y)) + (float)(e1z * e1z)) < (float)((float)((float)(f1x * f1x) + (float)(f1y * f1y)) + (float)(f1z * f1z)))
                 {
                     if (closest_vE)
                     {
@@ -407,19 +408,19 @@ public class AdvancedPhysicsManager : MonoBehaviour
                     }
                 }
 
-                float edX = aX - ppX, edY = 0f, edZ = aZ - ppZ;
-                float edMag = Mathf.Sqrt(edX * edX + edY * edY + edZ * edZ);
+                float edX = (float)(aX - ppX), edY = 0f, edZ = (float)(aZ - ppZ);
+                float edMag = Mathf.Sqrt((float)((float)(edX * edX) + (float)(edY * edY)) + (float)(edZ * edZ));
                 if (edMag > 1E-05f)
                 {
-                    edX = edX / edMag; edY = edY / edMag; edZ = edZ / edMag;
+                    edX = (float)(edX / edMag); edY = (float)(edY / edMag); edZ = (float)(edZ / edMag);
                 }
                 else
                 {
                     edX = 0f; edY = 0f; edZ = 0f;
                 }
-                float peX = ppX + edX * pocketRad, peZ = ppZ + edZ * pocketRad;
+                float peX = (float)(ppX + (float)(edX * pocketRad)), peZ = (float)(ppZ + (float)(edZ * pocketRad));
                 float peY = -k_BALL_RADIUS;
-                if (aX * edX + aY * edY + aZ * edZ < 0)
+                if ((float)((float)((float)(aX * edX) + (float)(aY * edY)) + (float)(aZ * edZ)) < 0)
                 {
                     if (BasisSphereCastShim.RaySphere(aX, aY, aZ, nvX, nvY, nvZ, peX, peY, peZ, k_BALL_RADIUS_SQRPE, ref minnmag))
                     {
@@ -432,7 +433,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
             {
                 if (odY < 0 && inBounds[id] != 0)
                 {
-                    float s = -(k_BALL_RADIUS + 0.001f);
+                    float s = -((float)(k_BALL_RADIUS + 0.001f));
                     if (BasisSphereCastShim.SpherePlane(posX, posY, posZ, nX, nY, nZ, 0f * s, 1f * s, 0f * s, 0f, 1f, 0f, k_BALL_RADIUS, ref minnmag))
                     {
                         hitTable = true;
@@ -441,8 +442,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 if (odX > 0)
                 {
-                    float gap = (pRx + 0.001f) - k_BALL_RADIUS - posX - 1E-06f;
-                    if (posX + k_BALL_RADIUS <= pRx && !(gap > 0f && gap * gap > reachSq))
+                    float gap = (float)((float)((float)((float)(pRx + 0.001f) - k_BALL_RADIUS) - posX) - 1E-06f);
+                    if ((float)(posX + k_BALL_RADIUS) <= pRx && !(gap > 0f && (float)(gap * gap) > reachSq))
                     {
                         if (BasisSphereCastShim.SpherePlane(posX, posY, posZ, nX, nY, nZ, pRx + 0.001f, pRy, pRz, -1f, -0f, -0f, k_BALL_RADIUS, ref minnmag))
                         {
@@ -453,8 +454,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 else
                 {
-                    float gap = posX + (pRx + 0.001f) - k_BALL_RADIUS - 1E-06f;
-                    if (posX - k_BALL_RADIUS >= -pRx && !(gap > 0f && gap * gap > reachSq))
+                    float gap = (float)((float)((float)(posX + (float)(pRx + 0.001f)) - k_BALL_RADIUS) - 1E-06f);
+                    if ((float)(posX - k_BALL_RADIUS) >= -pRx && !(gap > 0f && (float)(gap * gap) > reachSq))
                     {
                         if (BasisSphereCastShim.SpherePlane(posX, posY, posZ, nX, nY, nZ, -pRx - 0.001f, -pRy, -pRz, 1f, 0f, 0f, k_BALL_RADIUS, ref minnmag))
                         {
@@ -465,8 +466,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 if (odZ > 0)
                 {
-                    float gap = (pNz + 0.001f) - k_BALL_RADIUS - posZ - 1E-06f;
-                    if (posZ + k_BALL_RADIUS <= pNz && !(gap > 0f && gap * gap > reachSq))
+                    float gap = (float)((float)((float)((float)(pNz + 0.001f) - k_BALL_RADIUS) - posZ) - 1E-06f);
+                    if ((float)(posZ + k_BALL_RADIUS) <= pNz && !(gap > 0f && (float)(gap * gap) > reachSq))
                     {
                         if (BasisSphereCastShim.SpherePlane(posX, posY, posZ, nX, nY, nZ, pNx, pNy, pNz + 0.001f, -0f, -0f, -1f, k_BALL_RADIUS, ref minnmag))
                         {
@@ -477,8 +478,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 else
                 {
-                    float gap = posZ + (pNz + 0.001f) - k_BALL_RADIUS - 1E-06f;
-                    if (posZ - k_BALL_RADIUS >= -pNz && !(gap > 0f && gap * gap > reachSq))
+                    float gap = (float)((float)((float)(posZ + (float)(pNz + 0.001f)) - k_BALL_RADIUS) - 1E-06f);
+                    if ((float)(posZ - k_BALL_RADIUS) >= -pNz && !(gap > 0f && (float)(gap * gap) > reachSq))
                     {
                         if (BasisSphereCastShim.SpherePlane(posX, posY, posZ, nX, nY, nZ, -pNx, -pNy, -pNz - 0.001f, 0f, 0f, 1f, k_BALL_RADIUS, ref minnmag))
                         {
@@ -501,7 +502,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         if (hitid > -1 || hitTable)
         {
-            if (minnmag * minnmag < odX * odX + odY * odY + odZ * odZ)
+            if ((float)(minnmag * minnmag) < (float)((float)((float)(odX * odX) + (float)(odY * odY)) + (float)(odZ * odZ)))
             {
                 predictedHitBall = hitid;
                 dX = nX * minnmag; dY = nY * minnmag; dZ = nZ * minnmag;
@@ -514,13 +515,16 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
     private bool vertexInReach(float ox, float oz, float odX, float odY, float odZ)
     {
-        float travel = (odX < 0f ? -odX : odX) + (odY < 0f ? -odY : odY) + (odZ < 0f ? -odZ : odZ);
-        float reach = vertRadius + travel * 1.002f + 1E-06f;
-        float reachSq = reach * reach;
+        float travel = (float)((float)((odX < 0f ? -odX : odX) + (odY < 0f ? -odY : odY)) + (odZ < 0f ? -odZ : odZ));
+        float reach = (float)((float)(vertRadius + (float)(travel * 1.002f)) + 1E-06f);
+        float reachSq = (float)(reach * reach);
         for (int k = 0; k < 5; k++)
         {
-            float ex = ox - vertX[k], ey = vertY[k], ez = oz - vertZ[k];
-            if (ex * ex + ey * ey + ez * ez <= reachSq) return true;
+            float ex = (float)(ox - vertX[k]), ey = vertY[k], ez = (float)(oz - vertZ[k]);
+            if ((float)((float)((float)(ex * ex) + (float)(ey * ey)) + (float)(ez * ez)) <= reachSq)
+            {
+                return true;
+            }
         }
         return false;
     }
@@ -530,15 +534,15 @@ public class AdvancedPhysicsManager : MonoBehaviour
         uint ball_bit = 1u << checkBall;
         if ((ball_bit & sn_pocketed) != 0U) return;
 
-        float deltaX = px[checkBall] - px[id], deltaY = py[checkBall] - py[id], deltaZ = pz[checkBall] - pz[id];
-        float dist = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
+        float deltaX = (float)(px[checkBall] - px[id]), deltaY = (float)(py[checkBall] - py[id]), deltaZ = (float)(pz[checkBall] - pz[id]);
+        float dist = (float)((float)((float)(deltaX * deltaX) + (float)(deltaY * deltaY)) + (float)(deltaZ * deltaZ));
         if (dist < k_BALL_DIAMETRESQ)
         {
             dist = Mathf.Sqrt(dist);
-            float nX = deltaX / dist, nY = deltaY / dist, nZ = deltaZ / dist;
+            float nX = (float)(deltaX / dist), nY = (float)(deltaY / dist), nZ = (float)(deltaZ / dist);
 
-            float push = k_BALL_DIAMETRE - dist;
-            float resX = nX * push, resY = nY * push, resZ = nZ * push;
+            float push = (float)(k_BALL_DIAMETRE - dist);
+            float resX = (float)(nX * push), resY = (float)(nY * push), resZ = (float)(nZ * push);
             px[checkBall] = px[checkBall] + resX; py[checkBall] = py[checkBall] + resY; pz[checkBall] = pz[checkBall] + resZ;
             px[id] = px[id] - resX; py[id] = py[id] - resY; pz[id] = pz[id] - resZ;
             moved[checkBall] = 1;
@@ -546,9 +550,12 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
             float cuePrevX = vx[0], cuePrevZ = vz[0];
 
-            float vdX = vx[id] - vx[checkBall], vdY = vy[id] - vy[checkBall], vdZ = vz[id] - vz[checkBall];
+            float vdX = (float)(vx[id] - vx[checkBall]), vdY = (float)(vy[id] - vy[checkBall]), vdZ = (float)(vz[id] - vz[checkBall]);
 
-            if (vdX * nX + vdY * nY + vdZ * nZ < 0) return;
+            if ((float)((float)((float)(vdX * nX) + (float)(vdY * nY)) + (float)(vdZ * nZ)) < 0)
+            {
+                return;
+            }
 
             if (isHandleCollison5_2)
             {
@@ -559,7 +566,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 handleCollision7(checkBall, id, nX, nY, nZ);
             }
 
-            float dot = vdX * nX + vdY * nY + vdZ * nZ;
+            float dot = (float)((float)((float)(vdX * nX) + (float)(vdY * nY)) + (float)(vdZ * nZ));
             int hitCount = hitSounds != null ? hitSounds.Length : 0;
             if (hitCount > 0)
             {
@@ -573,21 +580,21 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 {
                     float biX = vx[id], biY = 0f, biZ = vz[id];
                     float bcX = vx[checkBall], bcY = 0f, bcZ = vz[checkBall];
-                    float magId = Mathf.Sqrt(biX * biX + biY * biY + biZ * biZ);
-                    float magCheck = Mathf.Sqrt(bcX * bcX + bcY * bcY + bcZ * bcZ);
-                    float scale = magId / magCheck;
-                    biX = biX * scale; biY = biY * scale; biZ = biZ * scale;
+                    float magId = Mathf.Sqrt((float)((float)(biX * biX) + (float)(biY * biY)) + (float)(biZ * biZ));
+                    float magCheck = Mathf.Sqrt((float)((float)(bcX * bcX) + (float)(bcY * bcY)) + (float)(bcZ * bcZ));
+                    float scale = (float)(magId / magCheck);
+                    biX = (float)(biX * scale); biY = (float)(biY * scale); biZ = (float)(biZ * scale);
                     if (magCheck > 1E-05f)
                     {
-                        bcX = bcX / magCheck; bcY = bcY / magCheck; bcZ = bcZ / magCheck;
+                        bcX = (float)(bcX / magCheck); bcY = (float)(bcY / magCheck); bcZ = (float)(bcZ / magCheck);
                     }
                     else
                     {
                         bcX = 0f; bcY = 0f; bcZ = 0f;
                     }
-                    float velDot = biX * bcX + biY * bcY + biZ * bcZ;
+                    float velDot = (float)((float)((float)(biX * bcX) + (float)(biY * bcY)) + (float)(biZ * bcZ));
 
-                    bool dotBehind = cuePrevX * deltaX + 0f * deltaY + cuePrevZ * deltaZ < 0;
+                    bool dotBehind = (float)((float)((float)(cuePrevX * deltaX) + (float)(0f * deltaY)) + (float)(cuePrevZ * deltaZ)) < 0;
 
                     if (velDot > 1 || dotBehind)
                     {
@@ -606,69 +613,69 @@ public class AdvancedPhysicsManager : MonoBehaviour
         float e = k_BALL_E;
         float R = k_BALL_RADIUS;
         float M = k_BALL_MASS;
-        float I = (2f * M * (R * R));
+        float I = (float)((float)(2f * M) * (float)(R * R));
 
-        float laIdX = -nX * R, laIdY = -nY * R, laIdZ = -nZ * R;
-        float laIX = nX * R, laIY = nY * R, laIZ = nZ * R;
+        float laIdX = (float)(-nX * R), laIdY = (float)(-nY * R), laIdZ = (float)(-nZ * R);
+        float laIX = (float)(nX * R), laIY = (float)(nY * R), laIZ = (float)(nZ * R);
 
         float wIdX = wx[id], wIdY = wy[id], wIdZ = wz[id];
         float wIX = wx[i], wIY = wy[i], wIZ = wz[i];
-        float cIdX = wIdY * laIdZ - wIdZ * laIdY, cIdY = wIdZ * laIdX - wIdX * laIdZ, cIdZ = wIdX * laIdY - wIdY * laIdX;
-        float cIX = wIY * laIZ - wIZ * laIY, cIY = wIZ * laIX - wIX * laIZ, cIZ = wIX * laIY - wIY * laIX;
-        float rvX = (vx[id] + cIdX) - (vx[i] + cIX);
-        float rvY = (vy[id] + cIdY) - (vy[i] + cIY);
-        float rvZ = (vz[id] + cIdZ) - (vz[i] + cIZ);
+        float cIdX = (float)((float)(wIdY * laIdZ) - (float)(wIdZ * laIdY)), cIdY = (float)((float)(wIdZ * laIdX) - (float)(wIdX * laIdZ)), cIdZ = (float)((float)(wIdX * laIdY) - (float)(wIdY * laIdX));
+        float cIX = (float)((float)(wIY * laIZ) - (float)(wIZ * laIY)), cIY = (float)((float)(wIZ * laIX) - (float)(wIX * laIZ)), cIZ = (float)((float)(wIX * laIY) - (float)(wIY * laIX));
+        float rvX = (float)((float)(vx[id] + cIdX) - (float)(vx[i] + cIX));
+        float rvY = (float)((float)(vy[id] + cIdY) - (float)(vy[i] + cIY));
+        float rvZ = (float)((float)(vz[id] + cIdZ) - (float)(vz[i] + cIZ));
 
-        float J = ((1f + e) / 2f) * (rvX * nX + rvY * nY + rvZ * nZ);
-        float fnX = nX * J, fnY = nY * J, fnZ = nZ * J;
+        float J = (float)((float)((float)(1f + e) / 2f) * (float)((float)((float)(rvX * nX) + (float)(rvY * nY)) + (float)(rvZ * nZ)));
+        float fnX = (float)(nX * J), fnY = (float)(nY * J), fnZ = (float)(nZ * J);
 
         vx[id] = vx[id] - fnX; vy[id] = vy[id] - fnY; vz[id] = vz[id] - fnZ;
         vx[i] = vx[i] + fnX; vy[i] = vy[i] + fnY; vz[i] = vz[i] + fnZ;
 
-        float mu = muFactor_for_5_2 * (9.951e-3f + 0.108f * Mathf.Exp(-1.088f * (Mathf.Sqrt(fnX * fnX + fnY * fnY + fnZ * fnZ))));
+        float mu = (float)(muFactor_for_5_2 * (float)(9.951e-3f + (float)(0.108f * Mathf.Exp(-1.088f * (Mathf.Sqrt((float)((float)(fnX * fnX) + (float)(fnY * fnY)) + (float)(fnZ * fnZ)))))));
         float mu_s = 0.108f;
 
-        float rn = rvX * nX + rvY * nY + rvZ * nZ;
-        float tfX = rvX - nX * rn, tfY = rvY - nY * rn, tfZ = rvZ - nZ * rn;
+        float rn = (float)((float)((float)(rvX * nX) + (float)(rvY * nY)) + (float)(rvZ * nZ));
+        float tfX = (float)(rvX - (float)(nX * rn)), tfY = (float)(rvY - (float)(nY * rn)), tfZ = (float)(rvZ - (float)(nZ * rn));
 
         if (tfX == 0f && tfY == 0f && tfZ == 0f)
         {
             return;
         }
-        float tfMag = Mathf.Sqrt(tfX * tfX + tfY * tfY + tfZ * tfZ);
+        float tfMag = Mathf.Sqrt((float)((float)(tfX * tfX) + (float)(tfY * tfY)) + (float)(tfZ * tfZ));
         if (tfMag > 1E-05f)
         {
-            tfX = tfX / tfMag; tfY = tfY / tfMag; tfZ = tfZ / tfMag;
+            tfX = (float)(tfX / tfMag); tfY = (float)(tfY / tfMag); tfZ = (float)(tfZ / tfMag);
         }
         else
         {
             tfX = 0f; tfY = 0f; tfZ = 0f;
         }
 
-        float JT = -(rvX * tfX + rvY * tfY + rvZ * tfZ) / 2f;
+        float JT = (float)(-((float)((float)((float)(rvX * tfX) + (float)(rvY * tfY)) + (float)(rvZ * tfZ))) / 2f);
 
         float ftX, ftY, ftZ;
-        float absJT = JT < 0f ? -JT : JT + 0f;
-        if (absJT <= J * -mu_s)
+        float absJT = JT < 0f ? -JT : (float)(JT + 0f);
+        if (absJT <= (float)(J * -mu_s))
         {
-            ftX = tfX * JT; ftY = tfY * JT; ftZ = tfZ * JT;
+            ftX = (float)(tfX * JT); ftY = (float)(tfY * JT); ftZ = (float)(tfZ * JT);
         }
         else
         {
             float negJ = -J;
             float negMu = -mu;
-            ftX = tfX * negJ * negMu; ftY = tfY * negJ * negMu; ftZ = tfZ * negJ * negMu;
+            ftX = (float)((float)(tfX * negJ) * negMu); ftY = (float)((float)(tfY * negJ) * negMu); ftZ = (float)((float)(tfZ * negJ) * negMu);
         }
 
         vx[id] = vx[id] - ftX; vy[id] = vy[id] - ftY; vz[id] = vz[id] - ftZ;
         vx[i] = vx[i] + ftX; vy[i] = vy[i] + ftY; vz[i] = vz[i] + ftZ;
 
-        float tIdX = laIdY * ftZ - laIdZ * ftY, tIdY = laIdZ * ftX - laIdX * ftZ, tIdZ = laIdX * ftY - laIdY * ftX;
-        float tIX = laIY * ftZ - laIZ * ftY, tIY = laIZ * ftX - laIX * ftZ, tIZ = laIX * ftY - laIY * ftX;
-        float invI = 1f / I;
+        float tIdX = (float)((float)(laIdY * ftZ) - (float)(laIdZ * ftY)), tIdY = (float)((float)(laIdZ * ftX) - (float)(laIdX * ftZ)), tIdZ = (float)((float)(laIdX * ftY) - (float)(laIdY * ftX));
+        float tIX = (float)((float)(laIY * ftZ) - (float)(laIZ * ftY)), tIY = (float)((float)(laIZ * ftX) - (float)(laIX * ftZ)), tIZ = (float)((float)(laIX * ftY) - (float)(laIY * ftX));
+        float invI = (float)(1f / I);
 
-        wx[id] = wx[id] - tIdX * invI; wy[id] = wy[id] - tIdY * invI; wz[id] = wz[id] - tIdZ * invI;
-        wx[i] = wx[i] + tIX * invI; wy[i] = wy[i] + tIY * invI; wz[i] = wz[i] + tIZ * invI;
+        wx[id] = wx[id] - (float)(tIdX * invI); wy[id] = wy[id] - (float)(tIdY * invI); wz[id] = wz[id] - (float)(tIdZ * invI);
+        wx[i] = wx[i] + (float)(tIX * invI); wy[i] = wy[i] + (float)(tIY * invI); wz[i] = wz[i] + (float)(tIZ * invI);
     }
 
     private void handleCollision7(int i, int id, float nX, float nY, float nZ)
@@ -676,56 +683,56 @@ public class AdvancedPhysicsManager : MonoBehaviour
         float e = k_BALL_E;
         float R = k_BALL_RADIUS;
         float M = k_BALL_MASS;
-        float I = (2f / 5f) * M * (R * R);
+        float I = (float)((float)((2f / 5f) * M) * (float)(R * R));
 
         float wIdX = wx[id], wIdY = wy[id], wIdZ = wz[id];
         float wIX = wx[i], wIY = wy[i], wIZ = wz[i];
 
-        float vrX = vx[id] - vx[i], vrY = vy[id] - vy[i], vrZ = vz[id] - vz[i];
+        float vrX = (float)(vx[id] - vx[i]), vrY = (float)(vy[id] - vy[i]), vrZ = (float)(vz[id] - vz[i]);
 
-        float aX = -nX * R, aY = -nY * R, aZ = -nZ * R;
-        float bX = nX * R, bY = nY * R, bZ = nZ * R;
-        float c1X = wIdY * aZ - wIdZ * aY, c1Y = wIdZ * aX - wIdX * aZ, c1Z = wIdX * aY - wIdY * aX;
-        float c2X = wIY * bZ - wIZ * bY, c2Y = wIZ * bX - wIX * bZ, c2Z = wIX * bY - wIY * bX;
-        float vcX = (vrX + c1X) - c2X, vcY = (vrY + c1Y) - c2Y, vcZ = (vrZ + c1Z) - c2Z;
+        float aX = (float)(-nX * R), aY = (float)(-nY * R), aZ = (float)(-nZ * R);
+        float bX = (float)(nX * R), bY = (float)(nY * R), bZ = (float)(nZ * R);
+        float c1X = (float)((float)(wIdY * aZ) - (float)(wIdZ * aY)), c1Y = (float)((float)(wIdZ * aX) - (float)(wIdX * aZ)), c1Z = (float)((float)(wIdX * aY) - (float)(wIdY * aX));
+        float c2X = (float)((float)(wIY * bZ) - (float)(wIZ * bY)), c2Y = (float)((float)(wIZ * bX) - (float)(wIX * bZ)), c2Z = (float)((float)(wIX * bY) - (float)(wIY * bX));
+        float vcX = (float)((float)(vrX + c1X) - c2X), vcY = (float)((float)(vrY + c1Y) - c2Y), vcZ = (float)((float)(vrZ + c1Z) - c2Z);
 
-        float v_rel_normal = vcX * nX + vcY * nY + vcZ * nZ;
+        float v_rel_normal = (float)((float)((float)(vcX * nX) + (float)(vcY * nY)) + (float)(vcZ * nZ));
 
-        float vtX = vcX - v_rel_normal * nX, vtY = vcY - v_rel_normal * nY, vtZ = vcZ - v_rel_normal * nZ;
-        float vtMag = Mathf.Sqrt(vtX * vtX + vtY * vtY + vtZ * vtZ);
+        float vtX = (float)(vcX - (float)(v_rel_normal * nX)), vtY = (float)(vcY - (float)(v_rel_normal * nY)), vtZ = (float)(vcZ - (float)(v_rel_normal * nZ));
+        float vtMag = Mathf.Sqrt((float)((float)(vtX * vtX) + (float)(vtY * vtY)) + (float)(vtZ * vtZ));
 
-        float mu = (9.951f * tenToMinus3 + 0.108f * Mathf.Exp(-1.088f * vtMag)) * muFactor;
+        float mu = (float)((float)((float)(9.951f * tenToMinus3) + (float)(0.108f * Mathf.Exp(-1.088f * vtMag))) * muFactor);
 
-        float denomNormal = 2f / M;
-        float J_normal = -(1f + e) * v_rel_normal / denomNormal;
+        float denomNormal = (float)(2f / M);
+        float J_normal = (float)((float)(-((float)(1f + e)) * v_rel_normal) / denomNormal);
 
-        float jn = J_normal / M;
-        vx[id] = vx[id] + jn * nX; vy[id] = vy[id] + jn * nY; vz[id] = vz[id] + jn * nZ;
-        vx[i] = vx[i] - jn * nX; vy[i] = vy[i] - jn * nY; vz[i] = vz[i] - jn * nZ;
+        float jn = (float)(J_normal / M);
+        vx[id] = vx[id] + (float)(jn * nX); vy[id] = vy[id] + (float)(jn * nY); vz[id] = vz[id] + (float)(jn * nZ);
+        vx[i] = vx[i] - (float)(jn * nX); vy[i] = vy[i] - (float)(jn * nY); vz[i] = vz[i] - (float)(jn * nZ);
 
         if (vtMag > 1e-6f)
         {
-            float tX = vtX / vtMag, tY = vtY / vtMag, tZ = vtZ / vtMag;
+            float tX = (float)(vtX / vtMag), tY = (float)(vtY / vtMag), tZ = (float)(vtZ / vtMag);
 
-            float ntX = nY * tZ - nZ * tY, ntY = nZ * tX - nX * tZ, ntZ = nX * tY - nY * tX;
-            float ntSq = ntX * ntX + ntY * ntY + ntZ * ntZ;
-            float denomT = (1f / M) + (1f / M) + (R * R * ntSq / I) + (R * R * ntSq / I);
+            float ntX = (float)((float)(nY * tZ) - (float)(nZ * tY)), ntY = (float)((float)(nZ * tX) - (float)(nX * tZ)), ntZ = (float)((float)(nX * tY) - (float)(nY * tX));
+            float ntSq = (float)((float)((float)(ntX * ntX) + (float)(ntY * ntY)) + (float)(ntZ * ntZ));
+            float denomT = (float)((float)((float)((float)(1f / M) + (float)(1f / M)) + (float)((float)((float)(R * R) * ntSq) / I)) + (float)((float)((float)(R * R) * ntSq) / I));
             if ((denomT < 0f ? -denomT : denomT) < 1e-8f) denomT = 1e-8f;
 
-            float vtDotT = vtX * tX + vtY * tY + vtZ * tZ;
-            float jt_needed = -vtDotT / denomT;
-            float jt_max = mu * (J_normal < 0f ? -J_normal : J_normal);
+            float vtDotT = (float)((float)((float)(vtX * tX) + (float)(vtY * tY)) + (float)(vtZ * tZ));
+            float jt_needed = (float)(-vtDotT / denomT);
+            float jt_max = (float)(mu * (J_normal < 0f ? -J_normal : J_normal));
 
-            float jt_scalar = (jt_needed < 0f ? -jt_needed : jt_needed) <= jt_max ? jt_needed : -(vtDotT >= 0f ? 1f : -1f) * jt_max;
+            float jt_scalar = (jt_needed < 0f ? -jt_needed : jt_needed) <= jt_max ? jt_needed : (float)(-(vtDotT >= 0f ? 1f : -1f) * jt_max);
 
-            float jtX = jt_scalar * tX, jtY = jt_scalar * tY, jtZ = jt_scalar * tZ;
+            float jtX = (float)(jt_scalar * tX), jtY = (float)(jt_scalar * tY), jtZ = (float)(jt_scalar * tZ);
 
-            vx[id] = vx[id] + jtX / M; vy[id] = vy[id] + jtY / M; vz[id] = vz[id] + jtZ / M;
-            vx[i] = vx[i] - jtX / M; vy[i] = vy[i] - jtY / M; vz[i] = vz[i] - jtZ / M;
+            vx[id] = vx[id] + (float)(jtX / M); vy[id] = vy[id] + (float)(jtY / M); vz[id] = vz[id] + (float)(jtZ / M);
+            vx[i] = vx[i] - (float)(jtX / M); vy[i] = vy[i] - (float)(jtY / M); vz[i] = vz[i] - (float)(jtZ / M);
 
-            float cwX = nY * jtZ - nZ * jtY, cwY = nZ * jtX - nX * jtZ, cwZ = nX * jtY - nY * jtX;
-            wx[id] = wx[id] + (R * cwX) / I; wy[id] = wy[id] + (R * cwY) / I; wz[id] = wz[id] + (R * cwZ) / I;
-            wx[i] = wx[i] - (R * cwX) / I; wy[i] = wy[i] - (R * cwY) / I; wz[i] = wz[i] - (R * cwZ) / I;
+            float cwX = (float)((float)(nY * jtZ) - (float)(nZ * jtY)), cwY = (float)((float)(nZ * jtX) - (float)(nX * jtZ)), cwZ = (float)((float)(nX * jtY) - (float)(nY * jtX));
+            wx[id] = wx[id] + (float)((float)(R * cwX) / I); wy[id] = wy[id] + (float)((float)(R * cwY) / I); wz[id] = wz[id] + (float)((float)(R * cwZ) / I);
+            wx[i] = wx[i] - (float)((float)(R * cwX) / I); wy[i] = wy[i] - (float)((float)(R * cwY) / I); wz[i] = wz[i] - (float)((float)(R * cwZ) / I);
         }
     }
 
@@ -733,7 +740,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
     {
         float t = timeStep;
         bool ballMoving = false;
-        float frameGravity = k_GRAVITY * t;
+        float frameGravity = (float)(k_GRAVITY * t);
 
         float g = k_GRAVITY;
         float R = k_BALL_RADIUS;
@@ -747,8 +754,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
         float Vx = vx[id], Vy = vy[id], Vz = vz[id];
         float Wx = wx[id], Wy = wy[id], Wz = wz[id];
 
-        float vxzSq = Vx * Vx + 0f * 0f + Vz * Vz;
-        float absWy = Wy < 0f ? -Wy : Wy + 0f;
+        float vxzSq = (float)((float)((float)(Vx * Vx) + 0f * 0f) + (float)(Vz * Vz));
+        float absWy = Wy < 0f ? -Wy : (float)(Wy + 0f);
 
         if (isDRate)
         {
@@ -761,7 +768,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 Rate = k_F_SPIN_RATE;
             }
 
-            DARate = (2f * Rate * R) / (5f * g);
+            DARate = (float)((float)((float)(2f * Rate) * R) / (float)(5f * g));
             mu_sp = DARate;
         }
         else
@@ -782,10 +789,10 @@ public class AdvancedPhysicsManager : MonoBehaviour
         if (py[id] < floor + 0.001 && Vy <= 0 && !inPocket)
         {
             float negR = -R;
-            float cX = negR * Wz - 0f * Wy, cY = 0f * Wx - 0f * Wz, cZ = 0f * Wy - negR * Wx;
-            float u0x = Vx + cX, u0y = 0f + cY, u0z = Vz + cZ;
+            float cX = (float)((float)(negR * Wz) - (float)(0f * Wy)), cY = (float)((float)(0f * Wx) - (float)(0f * Wz)), cZ = (float)((float)(0f * Wy) - (float)(negR * Wx));
+            float u0x = (float)(Vx + cX), u0y = (float)(0f + cY), u0z = (float)(Vz + cZ);
 
-            float absolute_u0 = Mathf.Sqrt(u0x * u0x + u0y * u0y + u0z * u0z);
+            float absolute_u0 = Mathf.Sqrt((float)((float)(u0x * u0x) + (float)(u0y * u0y)) + (float)(u0z * u0z));
 
             if (absolute_u0 <= 0.1f)
             {
@@ -793,30 +800,30 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 float nvX, nvY, nvZ;
                 if (xzMag > 1E-05f)
                 {
-                    nvX = Vx / xzMag; nvY = 0f / xzMag; nvZ = Vz / xzMag;
+                    nvX = (float)(Vx / xzMag); nvY = (float)(0f / xzMag); nvZ = (float)(Vz / xzMag);
                 }
                 else
                 {
                     nvX = 0f; nvY = 0f; nvZ = 0f;
                 }
-                float roll = -mu_r * g * t;
-                Vx = Vx + nvX * roll; Vy = Vy + nvY * roll; Vz = Vz + nvZ * roll;
+                float roll = (float)((float)(-mu_r * g) * t);
+                Vx = (float)(Vx + (float)(nvX * roll)); Vy = (float)(Vy + (float)(nvY * roll)); Vz = (float)(Vz + (float)(nvZ * roll));
 
-                Wx = -Vz * 1f / R;
+                Wx = (float)((float)(-Vz * 1f) / R);
 
-                if (0.3f > (Wy < 0f ? -Wy : Wy + 0f))
+                if (0.3f > (Wy < 0f ? -Wy : (float)(Wy + 0f)))
                 {
                     Wy = 0.0f;
                 }
                 else
                 {
-                    float w_perp = (5f * mu_sp * g) / (2f * R);
-                    Wy -= (Wy >= 0F ? 1F : -1F) * w_perp * t;
+                    float w_perp = (float)((float)((float)(5f * mu_sp) * g) / (float)(2f * R));
+                    Wy = (float)(Wy - (float)((float)((Wy >= 0F ? 1F : -1F) * w_perp) * t));
                 }
 
-                Wz = Vx * 1f / R;
+                Wz = (float)((float)(Vx * 1f) / R);
 
-                if (vxzSq < 0.0001f && Mathf.Sqrt(Wx * Wx + Wy * Wy + Wz * Wz) < 0.04f)
+                if (vxzSq < 0.0001f && Mathf.Sqrt((float)((float)(Wx * Wx) + (float)(Wy * Wy)) + (float)(Wz * Wz)) < 0.04f)
                 {
                     Wx = 0f; Wy = 0f; Wz = 0f;
                     Vx = 0f; Vy = 0f; Vz = 0f;
@@ -828,25 +835,25 @@ public class AdvancedPhysicsManager : MonoBehaviour
             }
             else
             {
-                float nvX = u0x / absolute_u0, nvY = u0y / absolute_u0, nvZ = u0z / absolute_u0;
+                float nvX = (float)(u0x / absolute_u0), nvY = (float)(u0y / absolute_u0), nvZ = (float)(u0z / absolute_u0);
 
-                float slide = -mu_s * g * t;
-                Vx = Vx + nvX * slide; Vy = Vy + nvY * slide; Vz = Vz + nvZ * slide;
+                float slide = (float)((float)(-mu_s * g) * t);
+                Vx = (float)(Vx + (float)(nvX * slide)); Vy = (float)(Vy + (float)(nvY * slide)); Vz = (float)(Vz + (float)(nvZ * slide));
 
-                float spin = (-5.0f * mu_s * g) / (2.0f * R) * t;
-                float upX = 1f * nvZ - 0f * nvY, upY = 0f * nvX - 0f * nvZ, upZ = 0f * nvY - 1f * nvX;
-                Wx = Wx + upX * spin; Wy = Wy + upY * spin; Wz = Wz + upZ * spin;
+                float spin = (float)((float)((float)((float)(-5.0f * mu_s) * g) / (float)(2.0f * R)) * t);
+                float upX = (float)((float)(1f * nvZ) - (float)(0f * nvY)), upY = (float)((float)(0f * nvX) - (float)(0f * nvZ)), upZ = (float)((float)(0f * nvY) - (float)(1f * nvX));
+                Wx = (float)(Wx + (float)(upX * spin)); Wy = (float)(Wy + (float)(upY * spin)); Wz = (float)(Wz + (float)(upZ * spin));
 
-                if (0.3f > (Wy < 0f ? -Wy : Wy + 0f))
+                if (0.3f > (Wy < 0f ? -Wy : (float)(Wy + 0f)))
                 {
                     Wy = 0.0f;
                 }
                 else
                 {
-                    float w_perp_slide = (5f * mu_sp * g) / (2f * R);
-                    float eps = 0.589048f * (sideSpinPatchInUse * R) * (Wy < 0f ? -Wy : Wy + 0f);
-                    float slideSpinShare = eps / Mathf.Sqrt(absolute_u0 * absolute_u0 + eps * eps);
-                    Wy -= (Wy >= 0F ? 1F : -1F) * w_perp_slide * slideSpinShare * t;
+                    float w_perp_slide = (float)((float)((float)(5f * mu_sp) * g) / (float)(2f * R));
+                    float eps = (float)((float)(0.589048f * (float)(sideSpinPatchInUse * R)) * (Wy < 0f ? -Wy : (float)(Wy + 0f)));
+                    float slideSpinShare = (float)(eps / Mathf.Sqrt((float)(absolute_u0 * absolute_u0) + (float)(eps * eps)));
+                    Wy = (float)(Wy - (float)((float)((float)((Wy >= 0F ? 1F : -1F) * w_perp_slide) * slideSpinShare) * t));
                 }
 
                 ballMoving = true;
@@ -858,13 +865,13 @@ public class AdvancedPhysicsManager : MonoBehaviour
         }
 
         float cpx = px[id], cpz = pz[id];
-        float absX = cpx < 0f ? -cpx : cpx + 0f;
-        float absZ = cpz < 0f ? -cpz : cpz + 0f;
-        if (absX < k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH && absZ < k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT)
+        float absX = cpx < 0f ? -cpx : (float)(cpx + 0f);
+        float absZ = cpz < 0f ? -cpz : (float)(cpz + 0f);
+        if (absX < (float)(k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH) && absZ < (float)(k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT))
         {
             if (py[id] < floor && !inPocket)
             {
-                Vy = -Vy * K_BOUNCE_FACTOR;
+                Vy = (float)(-Vy * K_BOUNCE_FACTOR);
                 if (Vy < frameGravity)
                 {
                     Vy = 0f;
@@ -872,7 +879,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 else
                 {
-                    py[id] = (-(py[id] - floor) * K_BOUNCE_FACTOR) + floor;
+                    py[id] = (float)(-((float)(py[id] - floor)) * K_BOUNCE_FACTOR) + floor;
                     if (Vy > 0.2 && !hitWall && bounceSounds != null && bounceSounds.Length > 0)
                     {
                         float volume = Vy < 0F ? 0F : (Vy > 1F ? 1F : Vy);
@@ -889,12 +896,12 @@ public class AdvancedPhysicsManager : MonoBehaviour
         else
         {
             railX = px[id]; railY = py[id]; railZ = pz[id];
-            if (absX > k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH)
+            if (absX > (float)(k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH))
             {
                 railX = k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH;
                 railX *= cpx >= 0F ? 1F : -1F;
             }
-            if (absZ > k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT)
+            if (absZ > (float)(k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT))
             {
                 railZ = k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT;
                 railZ *= cpz >= 0F ? 1F : -1F;
@@ -903,7 +910,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
             transitionCollision(id, ref Vx, ref Vy, ref Vz);
         }
         if (py[id] > 0 || inPocket)
-            Vy -= frameGravity;
+            Vy = (float)(Vy - frameGravity);
 
         float Max = 250f;
         float negMax = -Max;
@@ -914,27 +921,27 @@ public class AdvancedPhysicsManager : MonoBehaviour
         wx[id] = Wx; wy[id] = Wy; wz[id] = Wz;
         vx[id] = Vx; vy[id] = Vy; vz[id] = Vz;
 
-        rotX[id] = rotX[id] - Wx * t;
-        rotY[id] = rotY[id] - Wy * t;
-        rotZ[id] = rotZ[id] - Wz * t;
+        rotX[id] = rotX[id] - (float)(Wx * t);
+        rotY[id] = rotY[id] - (float)(Wy * t);
+        rotZ[id] = rotZ[id] - (float)(Wz * t);
 
         return ballMoving;
     }
 
     private bool transitionCollision(int id, ref float sX, ref float sY, ref float sZ)
     {
-        float deltaX = railX - px[id], deltaY = railY - py[id], deltaZ = railZ - pz[id];
-        float dist = Mathf.Sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+        float deltaX = (float)(railX - px[id]), deltaY = (float)(railY - py[id]), deltaZ = (float)(railZ - pz[id]);
+        float dist = Mathf.Sqrt((float)((float)(deltaX * deltaX) + (float)(deltaY * deltaY)) + (float)(deltaZ * deltaZ));
         if (dist < k_BALL_RADIUS)
         {
-            float nX = deltaX / dist, nY = deltaY / dist, nZ = deltaZ / dist;
+            float nX = (float)(deltaX / dist), nY = (float)(deltaY / dist), nZ = (float)(deltaZ / dist);
 
-            float push = k_BALL_RADIUS - dist;
-            px[id] = px[id] - nX * push; py[id] = py[id] - nY * push; pz[id] = pz[id] - nZ * push;
+            float push = (float)(k_BALL_RADIUS - dist);
+            px[id] = px[id] - (float)(nX * push); py[id] = py[id] - (float)(nY * push); pz[id] = pz[id] - (float)(nZ * push);
 
-            float dot = sX * nX + sY * nY + sZ * nZ;
+            float dot = (float)((float)((float)(sX * nX) + (float)(sY * nY)) + (float)(sZ * nZ));
 
-            sX = sX - nX * dot; sY = sY - nY * dot; sZ = sZ - nZ * dot;
+            sX = sX - (float)(nX * dot); sY = sY - (float)(nY * dot); sZ = sZ - (float)(nZ * dot);
             return true;
         }
         return false;
@@ -956,36 +963,39 @@ public class AdvancedPhysicsManager : MonoBehaviour
             return;
         }
 
-        float railCollisionHeight = py[id] + k_BALL_RADIUS;
+        float railCollisionHeight = (float)(py[id] + k_BALL_RADIUS);
         if (railCollisionHeight < k_RAIL_HEIGHT_LOWER)
-            railCollisionHeight = k_RAIL_HEIGHT_LOWER - railCollisionHeight;
+            railCollisionHeight = (float)(k_RAIL_HEIGHT_LOWER - railCollisionHeight);
         else if (railCollisionHeight > k_RAIL_HEIGHT_UPPER)
-            railCollisionHeight = k_RAIL_HEIGHT_UPPER - railCollisionHeight;
+            railCollisionHeight = (float)(k_RAIL_HEIGHT_UPPER - railCollisionHeight);
         else
             railCollisionHeight = 0;
 
-        float normalizedHeight = railCollisionHeight / k_BALL_RADIUS;
+        float normalizedHeight = (float)(railCollisionHeight / k_BALL_RADIUS);
 
-        if ((normalizedHeight < 0f ? -normalizedHeight : normalizedHeight + 0f) > 1) { return; }
-
-        if (tvx * nX + tvy * nY + tvz * nZ > 0.0f)
+        if ((normalizedHeight < 0f ? -normalizedHeight : (float)(normalizedHeight + 0f)) > 1)
         {
             return;
         }
 
-        Quaternion rq = Quaternion.AngleAxis(Mathf.Atan2(-nZ, -nX) * Mathf.Rad2Deg, Vector3.up);
-        Quaternion rb = Quaternion.Inverse(rq);
-        rotate(rq, tvx, tvy, tvz);
+        if ((float)((float)((float)(tvx * nX) + (float)(tvy * nY)) + (float)(tvz * nZ)) > 0.0f)
+        {
+            return;
+        }
+
+        angleAxis(Mathf.Atan2(-nZ, -nX) * Mathf.Rad2Deg, 0f, 1f, 0f);
+        float rqX = rqx, rqY = rqy, rqZ = rqz, rqW = rqw;
+        rotate(rqX, rqY, rqZ, rqW, tvx, tvy, tvz);
         float Vx = qrx, Vz = qrz;
-        rotate(rq, twx, twy, twz);
+        rotate(rqX, rqY, rqZ, rqW, twx, twy, twz);
         float Wx = qrx, Wy = qry, Wz = qrz;
 
         float k, k_A, k_B, c, s_x, s_z;
 
         const float e = 0.7f;
 
-        k_A = (7f / (2f * k_BALL_MASS));
-        k_B = (1f / k_BALL_MASS);
+        k_A = (float)(7f / (float)(2f * k_BALL_MASS));
+        k_B = (float)(1f / k_BALL_MASS);
 
         const float cosA = 0.95976971915f;
         const float sinA = 0.28078832987f;
@@ -993,24 +1003,24 @@ public class AdvancedPhysicsManager : MonoBehaviour
         const float sinA2 = sinA * sinA;
         const float cosA2 = cosA * cosA;
 
-        float v1x = -Vx * ((((2.0f / 7.0f) * sinA2) * cosA2) + (1 + e)) - (((2.0f / 7.0f) * k_BALL_RADIUS) * sinA) * Wz;
-        float v1z = (5.0f / 7.0f) * Vz + ((2.0f / 7.0f) * k_BALL_RADIUS) * (Wx * sinA - Wy * cosA) - Vz;
+        float v1x = (float)((float)(-Vx * ((((2.0f / 7.0f) * sinA2) * cosA2) + (1 + e))) - (float)((float)((float)((2.0f / 7.0f) * k_BALL_RADIUS) * sinA) * Wz));
+        float v1z = (float)((float)((float)((5.0f / 7.0f) * Vz) + (float)((float)((2.0f / 7.0f) * k_BALL_RADIUS) * (float)((float)(Wx * sinA) - (float)(Wy * cosA)))) - Vz);
         float v1y = 0.0f;
 
-        s_x = Vx * sinA + Wz;
-        s_z = -Vz - Wy * cosA + Wx * sinA;
+        s_x = (float)((float)(Vx * sinA) + Wz);
+        s_z = (float)((float)(-Vz - (float)(Wy * cosA)) + (float)(Wx * sinA));
 
-        k = s_z * (5f / 7f);
+        k = (float)(s_z * (5f / 7f));
 
-        c = Vx * cosA;
+        c = (float)(Vx * cosA);
 
-        float w1x = k * sinA;
-        float w1z = (5.0f / (2.0f * k_BALL_MASS)) * (-s_x / k_A + ((sinA * c * 1.79f) / k_B) * (cosA - sinA));
-        float w1y = k * cosA;
+        float w1x = (float)(k * sinA);
+        float w1z = (float)((float)(5.0f / (float)(2.0f * k_BALL_MASS)) * (float)((float)(-s_x / k_A) + (float)((float)((float)((float)(sinA * c) * 1.79f) / k_B) * (cosA - sinA))));
+        float w1y = (float)(k * cosA);
 
-        rotate(rb, v1x, v1y, v1z);
+        rotate(-rqX, -rqY, -rqZ, rqW, v1x, v1y, v1z);
         tvx = tvx + qrx; tvy = tvy + qry; tvz = tvz + qrz;
-        rotate(rb, w1x, w1y, w1z);
+        rotate(-rqX, -rqY, -rqZ, rqW, w1x, w1y, w1z);
         twx = twx + qrx; twy = twy + qry; twz = twz + qrz;
     }
 
@@ -1021,17 +1031,17 @@ public class AdvancedPhysicsManager : MonoBehaviour
         float e = k_E_C;
         float h = k_RAIL_HEIGHT_LOWER;
 
-        float ballCenter = py[id] + R;
+        float ballCenter = (float)(py[id] + R);
         if (ballCenter > k_RAIL_HEIGHT_LOWER)
         {
-            float ballUpperContactHeight = k_RAIL_HEIGHT_UPPER + R;
-            float lerpT = (ballCenter - k_RAIL_HEIGHT_LOWER) / (ballUpperContactHeight - k_RAIL_HEIGHT_LOWER);
+            float ballUpperContactHeight = (float)(k_RAIL_HEIGHT_UPPER + R);
+            float lerpT = (float)((float)(ballCenter - k_RAIL_HEIGHT_LOWER) / (float)(ballUpperContactHeight - k_RAIL_HEIGHT_LOWER));
             float clamped = lerpT < 0F ? 0F : (lerpT > 1F ? 1F : lerpT);
-            h = k_RAIL_HEIGHT_LOWER + (k_RAIL_HEIGHT_UPPER - k_RAIL_HEIGHT_LOWER) * clamped;
+            h = (float)(k_RAIL_HEIGHT_LOWER + (float)((float)(k_RAIL_HEIGHT_UPPER - k_RAIL_HEIGHT_LOWER) * clamped));
         }
 
-        float P = (h - (py[id] + R));
-        float slope = P / R;
+        float P = (float)(h - (float)(py[id] + R));
+        float slope = (float)(P / R);
         slope = slope < -1f ? -1f : (slope > 1f ? 1f : slope);
         float theta = Mathf.Asin(slope);
         theta = theta < -0.45f ? -0.45f : (theta > 0.45f ? 0.45f : theta);
@@ -1040,26 +1050,46 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         float NX = nX, NZ = -nZ;
         float tX = NZ, tZ = -NX;
-        float tMag = Mathf.Sqrt(tX * tX + tZ * tZ);
-        if (tMag > 1E-05f) { tX = tX / tMag; tZ = tZ / tMag; }
-        else { tX = 0f; tZ = 0f; }
+        float tMag = Mathf.Sqrt((float)(tX * tX) + (float)(tZ * tZ));
+        if (tMag > 1E-05f)
+        {
+            tX = (float)(tX / tMag);
+            tZ = (float)(tZ / tMag);
+        }
+        else
+        {
+            tX = 0f;
+            tZ = 0f;
+        }
 
-        Quaternion toFrame = Quaternion.LookRotation(new Vector3(NX, 0f, NZ), Vector3.up);
-        float tilt = -(sinT * Mathf.Rad2Deg) + 15f;
+        lookRotationFlat(NX, NZ);
+        float fX = rqx, fY = rqy, fZ = rqz, fW = rqw;
+        float tilt = (float)(-((float)(sinT * Mathf.Rad2Deg)) + 15f);
+        bool tilted = false;
         if (nearAxis(tX, tZ, 0f, 1f) || nearAxis(tX, tZ, 0f, -1f))
         {
-            toFrame = toFrame * Quaternion.AngleAxis(tilt, new Vector3(tX, 0f, tZ));
+            angleAxis(tilt, tX, 0f, tZ);
+            tilted = true;
         }
         else if (nearAxis(tX, tZ, 1f, 0f) || nearAxis(tX, tZ, -1f, 0f))
         {
-            toFrame = toFrame * Quaternion.AngleAxis(tilt, new Vector3(-tX, 0f, -tZ));
+            angleAxis(tilt, -tX, 0f, -tZ);
+            tilted = true;
         }
-        Quaternion fromFrame = Quaternion.Inverse(toFrame);
+        if (tilted)
+        {
+            float bx = rqx, by = rqy, bz = rqz, bw = rqw;
+            float ax = fX, ay = fY, az = fZ, aw = fW;
+            fX = (float)((float)((float)((float)(aw * bx) + (float)(ax * bw)) + (float)(ay * bz)) - (float)(az * by));
+            fY = (float)((float)((float)((float)(aw * by) + (float)(ay * bw)) + (float)(az * bx)) - (float)(ax * bz));
+            fZ = (float)((float)((float)((float)(aw * bz) + (float)(az * bw)) + (float)(ax * by)) - (float)(ay * bx));
+            fW = (float)((float)((float)((float)(aw * bw) - (float)(ax * bx)) - (float)(ay * by)) - (float)(az * bz));
+        }
 
-        rotate(toFrame, tvx, tvy, tvz);
+        rotate(fX, fY, fZ, fW, tvx, tvy, tvz);
         float Vy = qry;
         cmVx = qrx; cmVz = qrz;
-        rotate(toFrame, twx, twy, twz);
+        rotate(fX, fY, fZ, fW, twx, twy, twz);
         cmWx = qrx; cmWy = qry; cmWz = qrz;
 
         cmM = M; cmR = R; cmSin = sinT; cmCos = cosT;
@@ -1070,36 +1100,36 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         if (isPocketBounce)
         {
-            e *= k_POCKET_RESTITUTION;
+            e = (float)(e * k_POCKET_RESTITUTION);
         }
-        cushionRestitution(e * e * work);
+        cushionRestitution((float)(e * e) * work);
 
-        rotate(fromFrame, cmVx, Vy, cmVz);
+        rotate(-fX, -fY, -fZ, fW, cmVx, Vy, cmVz);
         tvx = qrx; tvy = qry; tvz = qrz;
-        rotate(fromFrame, cmWx, cmWy, cmWz);
+        rotate(-fX, -fY, -fZ, fW, cmWx, cmWy, cmWz);
         twx = qrx; twy = qry; twz = qrz;
     }
 
     private bool nearAxis(float x, float z, float ax, float az)
     {
-        float dx = x - ax, dz = z - az;
-        return dx * dx + dz * dz < 9.99999944E-11f;
+        float dx = (float)(x - ax), dz = (float)(z - az);
+        return (float)((float)(dx * dx) + (float)(dz * dz)) < 9.99999944E-11f;
     }
 
     private float cushionCompression()
     {
         float totalWork = 0f;
         int steps = 0;
-        float absVz = cmVz < 0f ? -cmVz : cmVz + 0f;
+        float absVz = cmVz < 0f ? -cmVz : (float)(cmVz + 0f);
         float deltaP = k_CUSHION_DELTA_P;
-        float stepCap = (cmM * absVz) / kMinCollisionSteps;
+        float stepCap = (float)((float)(cmM * absVz) / kMinCollisionSteps);
         if (stepCap < deltaP) deltaP = stepCap;
         if (deltaP < 0.000000001f) deltaP = 0.000000001f;
 
         while (cmVz > 0f && steps < k_CUSHION_MAX_STEPS)
         {
             cushionStep(cmVx, cmVz, cmWx, cmWy, cmWz, deltaP);
-            float nextDeltaWork = deltaP * 0.5f * ((cmVz < 0f ? -cmVz : cmVz + 0f) + (cnVz < 0f ? -cnVz : cnVz + 0f)) * cmCos;
+            float nextDeltaWork = (float)((float)((float)(deltaP * 0.5f) * (float)((cmVz < 0f ? -cmVz : (float)(cmVz + 0f)) + (cnVz < 0f ? -cnVz : (float)(cnVz + 0f)))) * cmCos);
 
             if (cnVz <= 0f)
             {
@@ -1108,19 +1138,19 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 float rdp = deltaP;
                 for (int i = 0; i < 8; i++)
                 {
-                    rdp /= 2f;
+                    rdp = (float)(rdp / 2f);
                     float vzBefore = rVz;
                     cushionStep(rVx, rVz, rWx, rWy, rWz, rdp);
                     if (cnVz <= 0f) continue;
                     rVx = cnVx; rVz = cnVz; rWx = cnWx; rWy = cnWy; rWz = cnWz;
-                    rWork += rdp * 0.5f * ((vzBefore < 0f ? -vzBefore : vzBefore + 0f) + (rVz < 0f ? -rVz : rVz + 0f)) * cmCos;
+                    rWork = (float)(rWork + (float)((float)((float)(rdp * 0.5f) * (float)((vzBefore < 0f ? -vzBefore : (float)(vzBefore + 0f)) + (rVz < 0f ? -rVz : (float)(rVz + 0f)))) * cmCos));
                 }
                 cmVx = rVx; cmVz = rVz; cmWx = rWx; cmWy = rWy; cmWz = rWz;
                 return rWork;
             }
 
             cmVx = cnVx; cmVz = cnVz; cmWx = cnWx; cmWy = cnWy; cmWz = cnWz;
-            totalWork += nextDeltaWork;
+            totalWork = (float)(totalWork + nextDeltaWork);
             steps++;
         }
         return totalWork;
@@ -1131,26 +1161,26 @@ public class AdvancedPhysicsManager : MonoBehaviour
         float totalWork = 0f;
         int steps = 0;
         float deltaP = k_CUSHION_DELTA_P;
-        float stepCap = Mathf.Sqrt(2f * cmM * (targetWork > 0f ? targetWork : 0f)) / kMinCollisionSteps;
+        float stepCap = (float)(Mathf.Sqrt((float)(2f * cmM) * (targetWork > 0f ? targetWork : 0f)) / kMinCollisionSteps);
         if (stepCap < deltaP) deltaP = stepCap;
         if (deltaP < 0.000000001f) deltaP = 0.000000001f;
 
         while (totalWork < targetWork && steps < k_CUSHION_MAX_STEPS)
         {
             cushionStep(cmVx, cmVz, cmWx, cmWy, cmWz, deltaP);
-            float absVz = cmVz < 0f ? -cmVz : cmVz + 0f;
-            float nextDeltaWork = deltaP * 0.5f * (absVz + (cnVz < 0f ? -cnVz : cnVz + 0f)) * cmCos;
+            float absVz = cmVz < 0f ? -cmVz : (float)(cmVz + 0f);
+            float nextDeltaWork = (float)((float)((float)(deltaP * 0.5f) * (float)(absVz + (cnVz < 0f ? -cnVz : (float)(cnVz + 0f)))) * cmCos);
 
-            if (totalWork + nextDeltaWork > targetWork)
+            if ((float)(totalWork + nextDeltaWork) > targetWork)
             {
-                float refine = (targetWork - totalWork) / (absVz * cmCos);
+                float refine = (float)((float)(targetWork - totalWork) / (float)(absVz * cmCos));
                 cushionStep(cmVx, cmVz, cmWx, cmWy, cmWz, refine);
                 cmVx = cnVx; cmVz = cnVz; cmWx = cnWx; cmWy = cnWy; cmWz = cnWz;
                 return;
             }
 
             cmVx = cnVx; cmVz = cnVz; cmWx = cnWx; cmWy = cnWy; cmWz = cnWz;
-            totalWork += nextDeltaWork;
+            totalWork = (float)(totalWork + nextDeltaWork);
             steps++;
         }
     }
@@ -1159,44 +1189,54 @@ public class AdvancedPhysicsManager : MonoBehaviour
     {
         float R = cmR, sinT = cmSin, cosT = cmCos, MUw = cmMUw, MUs = cmMUs, M = cmM;
 
-        float v_xI = Vx + Wz * R * sinT - Wy * R * cosT;
-        float v_zI = -Vz * sinT + Wx * R;
-        float v_xC = Vx - Wz * R;
-        float v_zC = Vz + Wx * R;
+        float v_xI = (float)((float)(Vx + (float)((float)(Wz * R) * sinT)) - (float)((float)(Wy * R) * cosT));
+        float v_zI = (float)((float)(-Vz * sinT) + (float)(Wx * R));
+        float v_xC = (float)(Vx - (float)(Wz * R));
+        float v_zC = (float)(Vz + (float)(Wx * R));
 
         float cI = 1f, sI = 0f, cC = 1f, sC = 0f;
-        float magI = v_xI * v_xI + v_zI * v_zI;
-        float magC = v_xC * v_xC + v_zC * v_zC;
+        float magI = (float)((float)(v_xI * v_xI) + (float)(v_zI * v_zI));
+        float magC = (float)((float)(v_xC * v_xC) + (float)(v_zC * v_zC));
         if (magI <= float.MaxValue && magC <= float.MaxValue)
         {
-            if (magI > 0f) { magI = Mathf.Sqrt(magI); cI = v_xI / magI; sI = v_zI / magI; }
-            if (magC > 0f) { magC = Mathf.Sqrt(magC); cC = v_xC / magC; sC = v_zC / magC; }
+            if (magI > 0f)
+            {
+                magI = Mathf.Sqrt(magI);
+                cI = (float)(v_xI / magI);
+                sI = (float)(v_zI / magI);
+            }
+            if (magC > 0f)
+            {
+                magC = Mathf.Sqrt(magC);
+                cC = (float)(v_xC / magC);
+                sC = (float)(v_zC / magC);
+            }
         }
 
-        float common = sinT + MUw * sI * cosT;
+        float common = (float)(sinT + (float)((float)(MUw * sI) * cosT));
 
-        cnVx = Vx - (1f / M) * (MUw * cI + MUs * cC * common) * deltaP;
-        cnVz = Vz - (1f / M) * (cosT - MUw * sinT * sI + MUs * sC * common) * deltaP;
+        cnVx = Vx - (float)((float)((float)(1f / M) * (float)((float)(MUw * cI) + (float)((float)(MUs * cC) * common))) * deltaP);
+        cnVz = Vz - (float)((float)((float)(1f / M) * (float)((float)(cosT - (float)((float)(MUw * sinT) * sI)) + (float)((float)(MUs * sC) * common))) * deltaP);
 
-        float factor = 5f / (2f * M * R);
-        cnWx = Wx + -factor * (MUw * sI + MUs * sC * common) * deltaP;
-        cnWz = Wz + -factor * (MUw * cI * sinT - MUs * cC * common) * deltaP;
-        cnWy = Wy + factor * MUw * cI * cosT * deltaP;
+        float factor = (float)(5f / (float)((float)(2f * M) * R));
+        cnWx = Wx + (float)((float)(-factor * (float)((float)(MUw * sI) + (float)((float)(MUs * sC) * common))) * deltaP);
+        cnWz = Wz + (float)((float)(-factor * (float)((float)((float)(MUw * cI) * sinT) - (float)((float)(MUs * cC) * common))) * deltaP);
+        cnWy = Wy + (float)((float)((float)((float)(factor * MUw) * cI) * cosT) * deltaP);
     }
 
     private bool _phy_ball_pockets(int id, bool is4ball)
     {
         inPocketBounds[id] = 0;
         float Ax = px[id], Ay = py[id], Az = pz[id];
-        float aX = Ax < 0f ? -Ax : Ax + 0f;
+        float aX = Ax < 0f ? -Ax : (float)(Ax + 0f);
         float aY = 0f;
-        float aZ = Az < 0f ? -Az : Az + 0f;
+        float aZ = Az < 0f ? -Az : (float)(Az + 0f);
 
         if (!is4ball)
         {
-            float e1x = aX - vEx, e1y = aY - vEy, e1z = aZ - vEz;
-            float e2x = aX - vE2x, e2y = aY - vE2y, e2z = aZ - vE2z;
-            if (e1x * e1x + e1y * e1y + e1z * e1z < k_INNER_RADIUS_CORNER_SQ && e2x * e2x + e2y * e2y + e2z * e2z < k_INNER_RADIUS_CORNER_SQ2)
+            float e1x = (float)(aX - vEx), e1y = (float)(aY - vEy), e1z = (float)(aZ - vEz);
+            float e2x = (float)(aX - vE2x), e2y = (float)(aY - vE2y), e2z = (float)(aZ - vE2z);
+            if ((float)((float)((float)(e1x * e1x) + (float)(e1y * e1y)) + (float)(e1z * e1z)) < k_INNER_RADIUS_CORNER_SQ && (float)((float)((float)(e2x * e2x) + (float)(e2y * e2y)) + (float)(e2z * e2z)) < k_INNER_RADIUS_CORNER_SQ2)
             {
                 inPocketBounds[id] = 1;
                 if (Ay < -k_BALL_RADIUS)
@@ -1218,9 +1258,9 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
             }
 
-            float f1x = aX - vFx, f1y = aY - vFy, f1z = aZ - vFz;
-            float f2x = aX - vF2x, f2y = aY - vF2y, f2z = aZ - vF2z;
-            if (f1x * f1x + f1y * f1y + f1z * f1z < k_INNER_RADIUS_SIDE_SQ && f2x * f2x + f2y * f2y + f2z * f2z < k_INNER_RADIUS_SIDE_SQ2)
+            float f1x = (float)(aX - vFx), f1y = (float)(aY - vFy), f1z = (float)(aZ - vFz);
+            float f2x = (float)(aX - vF2x), f2y = (float)(aY - vF2y), f2z = (float)(aZ - vF2z);
+            if ((float)((float)((float)(f1x * f1x) + (float)(f1y * f1y)) + (float)(f1z * f1z)) < k_INNER_RADIUS_SIDE_SQ && (float)((float)((float)(f2x * f2x) + (float)(f2y * f2y)) + (float)(f2z * f2z)) < k_INNER_RADIUS_SIDE_SQ2)
             {
                 inPocketBounds[id] = 1;
                 if (Ay < -k_BALL_RADIUS)
@@ -1271,22 +1311,22 @@ public class AdvancedPhysicsManager : MonoBehaviour
     {
         float sx = Ax >= 0F ? 1F : -1F;
         float sz = Az >= 0F ? 1F : -1F;
-        float rdX = aX - ppX, rdY = 0f, rdZ = aZ - ppZ;
-        if (aX * rdX + aY * rdY + aZ * rdZ < 0)
+        float rdX = (float)(aX - ppX), rdY = 0f, rdZ = (float)(aZ - ppZ);
+        if ((float)((float)((float)(aX * rdX) + (float)(aY * rdY)) + (float)(aZ * rdZ)) < 0)
         {
-            float rdMag = Mathf.Sqrt(rdX * rdX + rdY * rdY + rdZ * rdZ);
+            float rdMag = Mathf.Sqrt((float)((float)(rdX * rdX) + (float)(rdY * rdY)) + (float)(rdZ * rdZ));
             float ndX, ndY, ndZ;
             if (rdMag > 1E-05f)
             {
-                ndX = rdX / rdMag; ndY = rdY / rdMag; ndZ = rdZ / rdMag;
+                ndX = (float)(rdX / rdMag); ndY = (float)(rdY / rdMag); ndZ = (float)(rdZ / rdMag);
             }
             else
             {
                 ndX = 0f; ndY = 0f; ndZ = 0f;
             }
-            railX = (ppX + ndX * radius) * sx;
-            railY = (ppY + ndY * radius) * 1f;
-            railZ = (ppZ + ndZ * radius) * sz;
+            railX = (float)(ppX + (float)(ndX * radius)) * sx;
+            railY = (float)(ppY + (float)(ndY * radius)) * 1f;
+            railZ = (float)(ppZ + (float)(ndZ * radius)) * sz;
             float negR = -k_BALL_RADIUS;
             railY = negR < Ay ? negR : Ay;
             transitionCollisionBall(id);
@@ -1303,7 +1343,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
         bool shouldBounce = false;
         float sx = px[id] >= 0F ? 1F : -1F;
         float sz = pz[id] >= 0F ? 1F : -1F;
-        float npX = px[id] * sx, npY = py[id] * 1f, npZ = pz[id] * sz;
+        float npX = (float)(px[id] * sx), npY = (float)(py[id] * 1f), npZ = (float)(pz[id] * sz);
         float NX = 0f, NY = 0f, NZ = 0f;
 
         tvx = vx[id]; tvy = vy[id]; tvz = vz[id];
@@ -1337,23 +1377,23 @@ public class AdvancedPhysicsManager : MonoBehaviour
             else
             {
                 shouldBounce = false;
-                float posX = npX * sx, posY = npY * 1f, posZ = npZ * sz;
+                float posX = (float)(npX * sx), posY = (float)(npY * 1f), posZ = (float)(npZ * sz);
 
-                float mdX = px[id] - posX, mdY = py[id] - posY, mdZ = pz[id] - posZ;
-                float moveDistanceMag = Mathf.Sqrt(mdX * mdX + mdY * mdY + mdZ * mdZ);
+                float mdX = (float)(px[id] - posX), mdY = (float)(py[id] - posY), mdZ = (float)(pz[id] - posZ);
+                float moveDistanceMag = Mathf.Sqrt((float)((float)(mdX * mdX) + (float)(mdY * mdY)) + (float)(mdZ * mdZ));
                 transitioning[id] = moveDistanceMag < k_BALL_RADIUS ? 1 : 0;
                 float ndX, ndY, ndZ;
                 if (moveDistanceMag > 1E-05f)
                 {
-                    ndX = mdX / moveDistanceMag; ndY = mdY / moveDistanceMag; ndZ = mdZ / moveDistanceMag;
+                    ndX = (float)(mdX / moveDistanceMag); ndY = (float)(mdY / moveDistanceMag); ndZ = (float)(mdZ / moveDistanceMag);
                 }
                 else
                 {
                     ndX = 0f; ndY = 0f; ndZ = 0f;
                 }
-                railX = posX + ndX * k_BALL_RADIUS;
-                railY = posY + ndY * k_BALL_RADIUS;
-                railZ = posZ + ndZ * k_BALL_RADIUS;
+                railX = posX + (float)(ndX * k_BALL_RADIUS);
+                railY = posY + (float)(ndY * k_BALL_RADIUS);
+                railZ = posZ + (float)(ndZ * k_BALL_RADIUS);
                 railY = k_RAIL_HEIGHT_UPPER - k_BALL_RADIUS;
             }
         }
@@ -1372,10 +1412,10 @@ public class AdvancedPhysicsManager : MonoBehaviour
             int csl = cushionSounds != null ? cushionSounds.Length : 0;
             if (csl > 0)
             {
-                float bounceVolume = NX * (tvx * sx) + NY * (tvy * 1f) + NZ * (tvz * sz);
+                float bounceVolume = (float)((float)((float)(NX * (float)(tvx * sx)) + (float)(NY * (float)(tvy * 1f))) + (float)(NZ * (float)(tvz * sz)));
                 if (bounceVolume > 0.5f)
                 {
-                    float v = bounceVolume - 0.5f;
+                    float v = (float)(bounceVolume - 0.5f);
                     play(id, cushionSounds[UnityEngine.Random.Range(0, csl - 1)], v < 0F ? 0F : (v > 1F ? 1F : v));
                 }
             }
@@ -1400,19 +1440,19 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         float sx = px[id] >= 0F ? 1F : -1F;
         float sz = pz[id] >= 0F ? 1F : -1F;
-        float npX = px[id] * sx, npY = py[id] * 1f, npZ = pz[id] * sz;
-        float prX = npX + k_BALL_RADIUS;
-        float prZ = npZ + k_BALL_RADIUS;
+        float npX = (float)(px[id] * sx), npY = (float)(py[id] * 1f), npZ = (float)(pz[id] * sz);
+        float prX = (float)(npX + k_BALL_RADIUS);
+        float prZ = (float)(npZ + k_BALL_RADIUS);
 
         if (npX > vAx)
         {
-            if (npX > npZ + k_MINOR_REGION_CONST)
+            if (npX > (float)(npZ + k_MINOR_REGION_CONST))
             {
                 if (npZ < vCz)
                 {
-                    if (npX > k_TABLE_WIDTH - k_BALL_RADIUS)
+                    if (npX > (float)(k_TABLE_WIDTH - k_BALL_RADIUS))
                     {
-                        npX = k_TABLE_WIDTH - k_BALL_RADIUS;
+                        npX = (float)(k_TABLE_WIDTH - k_BALL_RADIUS);
                         NX = -1f; NY = 0f; NZ = 0f;
                         bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
                         shouldBounce = true;
@@ -1420,23 +1460,23 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 else
                 {
-                    atvX = npX - vCx; atvY = npY - npY; atvZ = npZ - vCz;
+                    atvX = (float)(npX - vCx); atvY = (float)(npY - npY); atvZ = (float)(npZ - vCz);
 
-                    if (atvX * BYx + atvY * BYy + atvZ * BYz > 0.0f)
+                    if ((float)((float)((float)(atvX * BYx) + (float)(atvY * BYy)) + (float)(atvZ * BYz)) > 0.0f)
                     {
-                        float mag = Mathf.Sqrt(atvX * atvX + atvY * atvY + atvZ * atvZ);
+                        float mag = Mathf.Sqrt((float)((float)(atvX * atvX) + (float)(atvY * atvY)) + (float)(atvZ * atvZ));
                         if (mag < r_k_CUSHION_RADIUS)
                         {
                             if (mag > 1E-05f)
                             {
-                                NX = atvX / mag; NY = atvY / mag; NZ = atvZ / mag;
+                                NX = (float)(atvX / mag); NY = (float)(atvY / mag); NZ = (float)(atvZ / mag);
                             }
                             else
                             {
                                 NX = 0f; NY = 0f; NZ = 0f;
                             }
                             float y = npY;
-                            npX = vCx + NX * r_k_CUSHION_RADIUS; npZ = vCz + NZ * r_k_CUSHION_RADIUS;
+                            npX = (float)(vCx + (float)(NX * r_k_CUSHION_RADIUS)); npZ = (float)(vCz + (float)(NZ * r_k_CUSHION_RADIUS));
                             npY = y;
 
                             bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
@@ -1445,14 +1485,14 @@ public class AdvancedPhysicsManager : MonoBehaviour
                     }
                     else
                     {
-                        atvX = npX - pQx; atvY = npY - pQy; atvZ = npZ - pQz;
+                        atvX = (float)(npX - pQx); atvY = (float)(npY - pQy); atvZ = (float)(npZ - pQz);
 
-                        if (CZNx * atvX + CZNy * atvY + CZNz * atvZ < k_BALL_RADIUS)
+                        if ((float)((float)((float)(CZNx * atvX) + (float)(CZNy * atvY)) + (float)(CZNz * atvZ)) < k_BALL_RADIUS)
                         {
-                            dot = atvX * CZx + atvY * CZy + atvZ * CZz;
+                            dot = (float)((float)((float)(atvX * CZx) + (float)(atvY * CZy)) + (float)(atvZ * CZz));
                             float y = npY;
-                            npX = (pQx + CZx * dot) + CZNx * k_BALL_RADIUS;
-                            npZ = (pQz + CZz * dot) + CZNz * k_BALL_RADIUS;
+                            npX = (float)((float)(pQx + (float)(CZx * dot)) + (float)(CZNx * k_BALL_RADIUS));
+                            npZ = (float)((float)(pQz + (float)(CZz * dot)) + (float)(CZNz * k_BALL_RADIUS));
                             npY = y;
                             NX = CZNx; NY = CZNy; NZ = CZNz;
 
@@ -1476,25 +1516,25 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 {
                     if (prZ > pNz)
                     {
-                        atvX = npX - vAx; atvY = npY - vAy; atvZ = npZ - vAz;
-                        float svX = tvx * sx, svZ = tvz * sz;
+                        atvX = (float)(npX - vAx); atvY = (float)(npY - vAy); atvZ = (float)(npZ - vAz);
+                        float svX = (float)(tvx * sx), svZ = (float)(tvz * sz);
                         float vX = -svZ, vY = 0.0f, vZ = svX;
 
                         if (npZ > vAz)
                         {
-                            if (vX * atvX + vY * atvY + vZ * atvZ > 0.0f)
+                            if ((float)((float)((float)(vX * atvX) + (float)(vY * atvY)) + (float)(vZ * atvZ)) > 0.0f)
                             {
-                                atvX = npX - pLx; atvY = npY - pLy; atvZ = npZ - pLz;
+                                atvX = (float)(npX - pLx); atvY = (float)(npY - pLy); atvZ = (float)(npZ - pLz);
 
-                                dot = atvX * ADx + atvY * ADy + atvZ * ADz;
-                                npX = pLx + ADx * dot; npY = pLy + ADy * dot; npZ = pLz + ADz * dot;
+                                dot = (float)((float)((float)(atvX * ADx) + (float)(atvY * ADy)) + (float)(atvZ * ADz));
+                                npX = (float)(pLx + (float)(ADx * dot)); npY = (float)(pLy + (float)(ADy * dot)); npZ = (float)(pLz + (float)(ADz * dot));
                                 NX = ADNx; NY = ADNy; NZ = ADNz;
                                 bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
                                 shouldBounce = true;
                             }
                             else
                             {
-                                npZ = pNz - k_BALL_RADIUS;
+                                npZ = (float)(pNz - k_BALL_RADIUS);
                                 NX = 0f; NY = 0f; NZ = -1f;
                                 bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
                                 shouldBounce = true;
@@ -1502,7 +1542,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
                         }
                         else
                         {
-                            npZ = pNz - k_BALL_RADIUS;
+                            npZ = (float)(pNz - k_BALL_RADIUS);
                             NX = 0f; NY = 0f; NZ = -1f;
 
                             bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
@@ -1512,23 +1552,23 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 else
                 {
-                    atvX = npX - vBx; atvY = npY - npY; atvZ = npZ - vBz;
+                    atvX = (float)(npX - vBx); atvY = (float)(npY - npY); atvZ = (float)(npZ - vBz);
 
-                    if (atvX * BYx + atvY * BYy + atvZ * BYz > 0.0f)
+                    if ((float)((float)((float)(atvX * BYx) + (float)(atvY * BYy)) + (float)(atvZ * BYz)) > 0.0f)
                     {
-                        float mag = Mathf.Sqrt(atvX * atvX + atvY * atvY + atvZ * atvZ);
+                        float mag = Mathf.Sqrt((float)((float)(atvX * atvX) + (float)(atvY * atvY)) + (float)(atvZ * atvZ));
                         if (mag < r_k_CUSHION_RADIUS)
                         {
                             if (mag > 1E-05f)
                             {
-                                NX = atvX / mag; NY = atvY / mag; NZ = atvZ / mag;
+                                NX = (float)(atvX / mag); NY = (float)(atvY / mag); NZ = (float)(atvZ / mag);
                             }
                             else
                             {
                                 NX = 0f; NY = 0f; NZ = 0f;
                             }
                             float y = npY;
-                            npX = vBx + NX * r_k_CUSHION_RADIUS; npZ = vBz + NZ * r_k_CUSHION_RADIUS;
+                            npX = (float)(vBx + (float)(NX * r_k_CUSHION_RADIUS)); npZ = (float)(vBz + (float)(NZ * r_k_CUSHION_RADIUS));
                             npY = y;
 
                             bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
@@ -1537,14 +1577,14 @@ public class AdvancedPhysicsManager : MonoBehaviour
                     }
                     else
                     {
-                        atvX = npX - pPx; atvY = npY - pPy; atvZ = npZ - pPz;
+                        atvX = (float)(npX - pPx); atvY = (float)(npY - pPy); atvZ = (float)(npZ - pPz);
 
-                        if (BYNx * atvX + BYNy * atvY + BYNz * atvZ < k_BALL_RADIUS)
+                        if ((float)((float)((float)(BYNx * atvX) + (float)(BYNy * atvY)) + (float)(BYNz * atvZ)) < k_BALL_RADIUS)
                         {
-                            dot = atvX * BYx + atvY * BYy + atvZ * BYz;
+                            dot = (float)((float)((float)(atvX * BYx) + (float)(atvY * BYy)) + (float)(atvZ * BYz));
                             float y = npY;
-                            npX = (pPx + BYx * dot) + BYNx * k_BALL_RADIUS;
-                            npZ = (pPz + BYz * dot) + BYNz * k_BALL_RADIUS;
+                            npX = (float)((float)(pPx + (float)(BYx * dot)) + (float)(BYNx * k_BALL_RADIUS));
+                            npZ = (float)((float)(pPz + (float)(BYz * dot)) + (float)(BYNz * k_BALL_RADIUS));
                             npY = y;
                             NX = BYNx; NY = BYNy; NZ = BYNz;
 
@@ -1565,19 +1605,19 @@ public class AdvancedPhysicsManager : MonoBehaviour
         }
         else
         {
-            atvX = npX - vAx; atvY = npY - npY; atvZ = npZ - vAz;
+            atvX = (float)(npX - vAx); atvY = (float)(npY - npY); atvZ = (float)(npZ - vAz);
 
-            if (atvX * ADx + atvY * ADy + atvZ * ADz > 0.0f)
+            if ((float)((float)((float)(atvX * ADx) + (float)(atvY * ADy)) + (float)(atvZ * ADz)) > 0.0f)
             {
-                atvX = npX - vDx; atvY = npY - npY; atvZ = npZ - vDz;
+                atvX = (float)(npX - vDx); atvY = (float)(npY - npY); atvZ = (float)(npZ - vDz);
 
-                if (atvX * ADx + atvY * ADy + atvZ * ADz > 0.0f)
+                if ((float)((float)((float)(atvX * ADx) + (float)(atvY * ADy)) + (float)(atvZ * ADz)) > 0.0f)
                 {
                     if (npZ > pKz)
                     {
                         if (prX > pKx)
                         {
-                            npX = pKx - k_BALL_RADIUS;
+                            npX = (float)(pKx - k_BALL_RADIUS);
                             NX = 1f; NY = -0f; NZ = -0f;
 
                             bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
@@ -1594,19 +1634,19 @@ public class AdvancedPhysicsManager : MonoBehaviour
                     }
                     else
                     {
-                        float mag = Mathf.Sqrt(atvX * atvX + atvY * atvY + atvZ * atvZ);
+                        float mag = Mathf.Sqrt((float)((float)(atvX * atvX) + (float)(atvY * atvY)) + (float)(atvZ * atvZ));
                         if (mag < r_k_CUSHION_RADIUS)
                         {
                             if (mag > 1E-05f)
                             {
-                                NX = atvX / mag; NY = atvY / mag; NZ = atvZ / mag;
+                                NX = (float)(atvX / mag); NY = (float)(atvY / mag); NZ = (float)(atvZ / mag);
                             }
                             else
                             {
                                 NX = 0f; NY = 0f; NZ = 0f;
                             }
                             float y = npY;
-                            npX = vDx + NX * r_k_CUSHION_RADIUS; npZ = vDz + NZ * r_k_CUSHION_RADIUS;
+                            npX = (float)(vDx + (float)(NX * r_k_CUSHION_RADIUS)); npZ = (float)(vDz + (float)(NZ * r_k_CUSHION_RADIUS));
                             npY = y;
 
                             bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
@@ -1616,14 +1656,14 @@ public class AdvancedPhysicsManager : MonoBehaviour
                 }
                 else
                 {
-                    atvX = npX - pLx; atvY = npY - pLy; atvZ = npZ - pLz;
+                    atvX = (float)(npX - pLx); atvY = (float)(npY - pLy); atvZ = (float)(npZ - pLz);
 
-                    if (ADNx * atvX + ADNy * atvY + ADNz * atvZ < k_BALL_RADIUS)
+                    if ((float)((float)((float)(ADNx * atvX) + (float)(ADNy * atvY)) + (float)(ADNz * atvZ)) < k_BALL_RADIUS)
                     {
-                        dot = atvX * ADx + atvY * ADy + atvZ * ADz;
+                        dot = (float)((float)((float)(atvX * ADx) + (float)(atvY * ADy)) + (float)(atvZ * ADz));
                         float y = npY;
-                        npX = (pLx + ADx * dot) + ADNx * k_BALL_RADIUS;
-                        npZ = (pLz + ADz * dot) + ADNz * k_BALL_RADIUS;
+                        npX = (float)((float)(pLx + (float)(ADx * dot)) + (float)(ADNx * k_BALL_RADIUS));
+                        npZ = (float)((float)(pLz + (float)(ADz * dot)) + (float)(ADNz * k_BALL_RADIUS));
                         npY = y;
                         NX = ADNx; NY = ADNy; NZ = ADNz;
 
@@ -1634,19 +1674,19 @@ public class AdvancedPhysicsManager : MonoBehaviour
             }
             else
             {
-                float mag = Mathf.Sqrt(atvX * atvX + atvY * atvY + atvZ * atvZ);
+                float mag = Mathf.Sqrt((float)((float)(atvX * atvX) + (float)(atvY * atvY)) + (float)(atvZ * atvZ));
                 if (mag < r_k_CUSHION_RADIUS)
                 {
                     if (mag > 1E-05f)
                     {
-                        NX = atvX / mag; NY = atvY / mag; NZ = atvZ / mag;
+                        NX = (float)(atvX / mag); NY = (float)(atvY / mag); NZ = (float)(atvZ / mag);
                     }
                     else
                     {
                         NX = 0f; NY = 0f; NZ = 0f;
                     }
                     float y = npY;
-                    npX = vAx + NX * r_k_CUSHION_RADIUS; npZ = vAz + NZ * r_k_CUSHION_RADIUS;
+                    npX = (float)(vAx + (float)(NX * r_k_CUSHION_RADIUS)); npZ = (float)(vAz + (float)(NZ * r_k_CUSHION_RADIUS));
                     npY = y;
 
                     bounceCushion(id, NX * sx, NY * 1f, NZ * sz, false);
@@ -1656,7 +1696,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
         }
         if (shouldBounce)
         {
-            if (tvx * (NX * sx) + tvy * (NY * 1f) + tvz * (NZ * sz) < 0)
+            if ((float)((float)((float)(tvx * (float)(NX * sx)) + (float)(tvy * (float)(NY * 1f))) + (float)(tvz * (float)(NZ * sz))) < 0)
             {
                 if (inBounds[id] != 0)
                 {
@@ -1676,23 +1716,23 @@ public class AdvancedPhysicsManager : MonoBehaviour
             else
             {
                 shouldBounce = false;
-                float posX = npX * sx, posY = npY * 1f, posZ = npZ * sz;
+                float posX = (float)(npX * sx), posY = (float)(npY * 1f), posZ = (float)(npZ * sz);
 
-                float mdX = px[id] - posX, mdY = py[id] - posY, mdZ = pz[id] - posZ;
-                float moveDistanceMag = Mathf.Sqrt(mdX * mdX + mdY * mdY + mdZ * mdZ);
+                float mdX = (float)(px[id] - posX), mdY = (float)(py[id] - posY), mdZ = (float)(pz[id] - posZ);
+                float moveDistanceMag = Mathf.Sqrt((float)((float)(mdX * mdX) + (float)(mdY * mdY)) + (float)(mdZ * mdZ));
                 transitioning[id] = moveDistanceMag < k_BALL_RADIUS ? 1 : 0;
                 float ndX, ndY, ndZ;
                 if (moveDistanceMag > 1E-05f)
                 {
-                    ndX = mdX / moveDistanceMag; ndY = mdY / moveDistanceMag; ndZ = mdZ / moveDistanceMag;
+                    ndX = (float)(mdX / moveDistanceMag); ndY = (float)(mdY / moveDistanceMag); ndZ = (float)(mdZ / moveDistanceMag);
                 }
                 else
                 {
                     ndX = 0f; ndY = 0f; ndZ = 0f;
                 }
-                railX = posX + ndX * k_BALL_RADIUS;
-                railY = posY + ndY * k_BALL_RADIUS;
-                railZ = posZ + ndZ * k_BALL_RADIUS;
+                railX = posX + (float)(ndX * k_BALL_RADIUS);
+                railY = posY + (float)(ndY * k_BALL_RADIUS);
+                railZ = posZ + (float)(ndZ * k_BALL_RADIUS);
                 railY = k_RAIL_HEIGHT_UPPER - k_BALL_RADIUS;
             }
         }
@@ -1709,7 +1749,7 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
         if (shouldBounce)
         {
-            if (tvx * (NX * sx) + tvy * (NY * 1f) + tvz * (NZ * sz) < 0)
+            if ((float)((float)((float)(tvx * (float)(NX * sx)) + (float)(tvy * (float)(NY * 1f))) + (float)(tvz * (float)(NZ * sz))) < 0)
             {
                 if (inBounds[id] != 0)
                 {
@@ -1720,10 +1760,10 @@ public class AdvancedPhysicsManager : MonoBehaviour
             int csl = cushionSounds != null ? cushionSounds.Length : 0;
             if (csl > 0)
             {
-                float bounceVolume = NX * (tvx * sx) + NY * (tvy * 1f) + NZ * (tvz * sz);
+                float bounceVolume = (float)((float)((float)(NX * (float)(tvx * sx)) + (float)(NY * (float)(tvy * 1f))) + (float)(NZ * (float)(tvz * sz)));
                 if (bounceVolume > 0.5f)
                 {
-                    float v = bounceVolume - 0.5f;
+                    float v = (float)(bounceVolume - 0.5f);
                     play(id, cushionSounds[UnityEngine.Random.Range(0, csl - 1)], v < 0F ? 0F : (v > 1F ? 1F : v));
                 }
             }
@@ -1734,25 +1774,25 @@ public class AdvancedPhysicsManager : MonoBehaviour
     private bool pocketJaw(int id, ref float npX, ref float npY, ref float npZ, ref float NX, ref float NY, ref float NZ, float sx, float sz,
         float cpX, float cpY, float cpZ, float radiussq, float radius, bool sidePocket)
     {
-        float tpX = npX - cpX, tpY = cpY, tpZ = npZ - cpZ;
-        float facing = sidePocket ? tpX * cpX + tpY * cpY + tpZ * cpZ : tpX * 1f + tpY * 0f + tpZ * 1f;
+        float tpX = (float)(npX - cpX), tpY = cpY, tpZ = (float)(npZ - cpZ);
+        float facing = sidePocket ? (float)((float)((float)(tpX * cpX) + (float)(tpY * cpY)) + (float)(tpZ * cpZ)) : (float)((float)((float)(tpX * 1f) + (float)(tpY * 0f)) + (float)(tpZ * 1f));
         if (facing > 0)
         {
-            if (tpX * tpX + tpY * tpY + tpZ * tpZ + k_BALL_DSQR > radiussq)
+            if ((float)((float)((float)((float)(tpX * tpX) + (float)(tpY * tpY)) + (float)(tpZ * tpZ)) + k_BALL_DSQR) > radiussq)
             {
-                float mag = Mathf.Sqrt(tpX * tpX + tpY * tpY + tpZ * tpZ);
+                float mag = Mathf.Sqrt((float)((float)(tpX * tpX) + (float)(tpY * tpY)) + (float)(tpZ * tpZ));
                 float pnX, pnY, pnZ;
                 if (mag > 1E-05f)
                 {
-                    pnX = tpX / mag; pnY = tpY / mag; pnZ = tpZ / mag;
+                    pnX = (float)(tpX / mag); pnY = (float)(tpY / mag); pnZ = (float)(tpZ / mag);
                 }
                 else
                 {
                     pnX = 0f; pnY = 0f; pnZ = 0f;
                 }
                 float y = npY;
-                float inset = radius - k_BALL_RADIUS;
-                npX = cpX + pnX * inset; npY = cpY + pnY * inset; npZ = cpZ + pnZ * inset;
+                float inset = (float)(radius - k_BALL_RADIUS);
+                npX = cpX + (float)(pnX * inset); npY = cpY + (float)(pnY * inset); npZ = cpZ + (float)(pnZ * inset);
                 npY = y;
                 NX = -pnX; NY = -pnY; NZ = -pnZ;
 
@@ -1792,8 +1832,8 @@ public class AdvancedPhysicsManager : MonoBehaviour
         k_BALL_RSQR = k_BALL_RADIUS * k_BALL_RADIUS;
         k_BALL_MASS = table.k_BALL_MASS;
         float hanRho = 0.003682f, hanMass = 0.230f, hanRadius = 0.03275f;
-        float hanScale = Mathf.Pow((k_BALL_MASS * k_BALL_RADIUS) / (hanMass * hanRadius), 1f / 3f);
-        float patch = (hanRho * hanScale) / k_BALL_RADIUS;
+        float hanScale = Mathf.Pow((float)(k_BALL_MASS * k_BALL_RADIUS) / (float)(hanMass * hanRadius), 1f / 3f);
+        float patch = (float)((float)(hanRho * hanScale) / k_BALL_RADIUS);
         sideSpinPatchInUse = patch < 0f ? 0f : (patch > 1f ? 1f : patch);
 
         Vector3 cornerPocket = table.k_vE;
@@ -1804,14 +1844,14 @@ public class AdvancedPhysicsManager : MonoBehaviour
         vE2x = cornerPocket2.x; vE2y = 0; vE2z = cornerPocket2.z;
         vFx = sidePocket.x; vFy = 0; vFz = sidePocket.z;
         vF2x = sidePocket2.x; vF2y = 0; vF2z = sidePocket2.z;
-        float magE = Mathf.Sqrt(vEx * vEx + vEy * vEy + vEz * vEz);
-        float magE2 = Mathf.Sqrt(vE2x * vE2x + vE2y * vE2y + vE2z * vE2z);
-        float magF = Mathf.Sqrt(vFx * vFx + vFy * vFy + vFz * vFz);
-        float magF2 = Mathf.Sqrt(vF2x * vF2x + vF2y * vF2y + vF2z * vF2z);
-        furthest_vE = (magE + k_INNER_RADIUS_CORNER) > (magE2 + k_INNER_RADIUS_CORNER2);
-        furthest_vF = (magF + k_INNER_RADIUS_SIDE) > (magF2 + k_INNER_RADIUS_SIDE2);
-        closest_vE = (magE - k_INNER_RADIUS_CORNER) < (magE2 - k_INNER_RADIUS_CORNER2);
-        closest_vF = (magF - k_INNER_RADIUS_SIDE) < (magF2 - k_INNER_RADIUS_SIDE2);
+        float magE = Mathf.Sqrt((float)((float)(vEx * vEx) + (float)(vEy * vEy)) + (float)(vEz * vEz));
+        float magE2 = Mathf.Sqrt((float)((float)(vE2x * vE2x) + (float)(vE2y * vE2y)) + (float)(vE2z * vE2z));
+        float magF = Mathf.Sqrt((float)((float)(vFx * vFx) + (float)(vFy * vFy)) + (float)(vFz * vFz));
+        float magF2 = Mathf.Sqrt((float)((float)(vF2x * vF2x) + (float)(vF2y * vF2y)) + (float)(vF2z * vF2z));
+        furthest_vE = (float)(magE + k_INNER_RADIUS_CORNER) > (float)(magE2 + k_INNER_RADIUS_CORNER2);
+        furthest_vF = (float)(magF + k_INNER_RADIUS_SIDE) > (float)(magF2 + k_INNER_RADIUS_SIDE2);
+        closest_vE = (float)(magE - k_INNER_RADIUS_CORNER) < (float)(magE2 - k_INNER_RADIUS_CORNER2);
+        closest_vF = (float)(magF - k_INNER_RADIUS_SIDE) < (float)(magF2 - k_INNER_RADIUS_SIDE2);
 
         k_RAIL_HEIGHT_UPPER = table.k_RAIL_HEIGHT_UPPER;
         k_RAIL_HEIGHT_LOWER_CACHED = table.k_RAIL_HEIGHT_LOWER;
@@ -1834,10 +1874,10 @@ public class AdvancedPhysicsManager : MonoBehaviour
         k_POCKET_RESTITUTION = table.k_POCKET_RESTITUTION;
 
         r_k_CUSHION_RADIUS = k_CUSHION_RADIUS + k_BALL_RADIUS;
-        vertRadiusSQRPE = r_k_CUSHION_RADIUS * r_k_CUSHION_RADIUS - 0.000002f;
+        vertRadiusSQRPE = (float)(r_k_CUSHION_RADIUS * r_k_CUSHION_RADIUS) - 0.000002f;
         vertRadius = Mathf.Sqrt(vertRadiusSQRPE);
         tenToMinus3 = Mathf.Pow(10, -3);
-        k_BALL_RADIUS_SQRPE = k_BALL_RADIUS * k_BALL_RADIUS - 0.000002f;
+        k_BALL_RADIUS_SQRPE = (float)(k_BALL_RADIUS * k_BALL_RADIUS) - 0.000002f;
 
         Collider[] collider = table.GetComponentsInChildren<Collider>();
         for (int i = 0; i < collider.Length; i++)
@@ -1856,29 +1896,32 @@ public class AdvancedPhysicsManager : MonoBehaviour
         vCx = k_TABLE_WIDTH + k_CUSHION_RADIUS;
         vCz = k_TABLE_HEIGHT;
 
-        rotate(Quaternion.AngleAxis(-k_FACING_ANGLE_SIDE, Vector3.up), k_POCKET_DEPTH_SIDE, 0f, 0f);
+        angleAxis(-k_FACING_ANGLE_SIDE, 0f, 1f, 0f);
+        rotate(rqx, rqy, rqz, rqw, k_POCKET_DEPTH_SIDE, 0f, 0f);
         vDx = vAx + qrx; vDy = vAy + qry; vDz = vAz + qrz;
 
-        rotate(Quaternion.AngleAxis(k_FACING_ANGLE_CORNER, Vector3.up), -.2f, 0f, 0f);
-        float vYx = vBx + qrx, vYy = vBy + qry, vYz = vBz + qrz;
+        angleAxis(k_FACING_ANGLE_CORNER, 0f, 1f, 0f);
+        rotate(rqx, rqy, rqz, rqw, -.2f, 0f, 0f);
+        float vYx = (float)(vBx + qrx), vYy = (float)(vBy + qry), vYz = (float)(vBz + qrz);
 
-        rotate(Quaternion.AngleAxis(-k_FACING_ANGLE_CORNER, Vector3.up), 0f, 0f, -.2f);
-        float vZx = vCx + qrx, vZy = vCy + qry, vZz = vCz + qrz;
+        angleAxis(-k_FACING_ANGLE_CORNER, 0f, 1f, 0f);
+        rotate(rqx, rqy, rqz, rqw, 0f, 0f, -.2f);
+        float vZx = (float)(vCx + qrx), vZy = (float)(vCy + qry), vZz = (float)(vCz + qrz);
 
-        float adX = vDx - vAx, adY = vDy - vAy, adZ = vDz - vAz;
-        float adMag = Mathf.Sqrt(adX * adX + adY * adY + adZ * adZ);
+        float adX = (float)(vDx - vAx), adY = (float)(vDy - vAy), adZ = (float)(vDz - vAz);
+        float adMag = Mathf.Sqrt((float)((float)(adX * adX) + (float)(adY * adY)) + (float)(adZ * adZ));
         if (adMag > 1E-05f) { ADx = adX / adMag; ADy = adY / adMag; ADz = adZ / adMag; } else { ADx = 0f; ADy = 0f; ADz = 0f; }
         ADNx = -ADz;
         ADNz = ADx;
 
-        float byX = vBx - vYx, byY = vBy - vYy, byZ = vBz - vYz;
-        float byMag = Mathf.Sqrt(byX * byX + byY * byY + byZ * byZ);
+        float byX = (float)(vBx - vYx), byY = (float)(vBy - vYy), byZ = (float)(vBz - vYz);
+        float byMag = Mathf.Sqrt((float)((float)(byX * byX) + (float)(byY * byY)) + (float)(byZ * byZ));
         if (byMag > 1E-05f) { BYx = byX / byMag; BYy = byY / byMag; BYz = byZ / byMag; } else { BYx = 0f; BYy = 0f; BYz = 0f; }
         BYNx = -BYz;
         BYNz = BYx;
 
-        float czX = vCx - vZx, czY = vCy - vZy, czZ = vCz - vZz;
-        float czMag = Mathf.Sqrt(czX * czX + czY * czY + czZ * czZ);
+        float czX = (float)(vCx - vZx), czY = (float)(vCy - vZy), czZ = (float)(vCz - vZz);
+        float czMag = Mathf.Sqrt((float)((float)(czX * czX) + (float)(czY * czY)) + (float)(czZ * czZ));
         if (czMag > 1E-05f) { CZx = czX / czMag; CZy = czY / czMag; CZz = czZ / czMag; } else { CZx = 0f; CZy = 0f; CZz = 0f; }
         CZNx = CZz;
         CZNz = -CZx;
@@ -1886,42 +1929,42 @@ public class AdvancedPhysicsManager : MonoBehaviour
         pNx = vAx; pNy = vAy; pNz = vAz;
         pNz -= k_CUSHION_RADIUS;
 
-        pLx = vDx + ADNx * k_CUSHION_RADIUS; pLy = vDy + ADNy * k_CUSHION_RADIUS; pLz = vDz + ADNz * k_CUSHION_RADIUS;
+        pLx = vDx + (float)(ADNx * k_CUSHION_RADIUS); pLy = vDy + (float)(ADNy * k_CUSHION_RADIUS); pLz = vDz + (float)(ADNz * k_CUSHION_RADIUS);
 
         pKx = vDx; pKy = vDy; pKz = vDz;
         pKx -= k_CUSHION_RADIUS;
 
         float pOx = vBx, pOy = vBy, pOz = vBz;
-        pOz -= k_CUSHION_RADIUS;
-        pPx = vBx + BYNx * k_CUSHION_RADIUS; pPy = vBy + BYNy * k_CUSHION_RADIUS; pPz = vBz + BYNz * k_CUSHION_RADIUS;
-        pQx = vCx + CZNx * k_CUSHION_RADIUS; pQy = vCy + CZNy * k_CUSHION_RADIUS; pQz = vCz + CZNz * k_CUSHION_RADIUS;
+        pOz = (float)(pOz - k_CUSHION_RADIUS);
+        pPx = vBx + (float)(BYNx * k_CUSHION_RADIUS); pPy = vBy + (float)(BYNy * k_CUSHION_RADIUS); pPz = vBz + (float)(BYNz * k_CUSHION_RADIUS);
+        pQx = vCx + (float)(CZNx * k_CUSHION_RADIUS); pQy = vCy + (float)(CZNy * k_CUSHION_RADIUS); pQz = vCz + (float)(CZNz * k_CUSHION_RADIUS);
 
         pRx = vCx; pRy = vCy; pRz = vCz;
         pRx -= k_CUSHION_RADIUS;
 
-        tableEdgeX = k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH + k_BALL_RADIUS;
-        tableEdgeY = k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT + k_BALL_RADIUS;
+        tableEdgeX = (float)(k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH) + k_BALL_RADIUS;
+        tableEdgeY = (float)(k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT) + k_BALL_RADIUS;
         tableBoundsX = max3(
-            k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH + k_BALL_RADIUS,
-            furthest_vE ? (vE2x + k_INNER_RADIUS_CORNER2) : (vEx + k_INNER_RADIUS_CORNER),
-            furthest_vF ? (vF2x + k_INNER_RADIUS_SIDE2) : (vFx + k_INNER_RADIUS_SIDE)
+            (float)(k_TABLE_WIDTH + k_RAIL_DEPTH_WIDTH) + k_BALL_RADIUS,
+            furthest_vE ? ((float)(vE2x + k_INNER_RADIUS_CORNER2)) : ((float)(vEx + k_INNER_RADIUS_CORNER)),
+            furthest_vF ? ((float)(vF2x + k_INNER_RADIUS_SIDE2)) : ((float)(vFx + k_INNER_RADIUS_SIDE))
         );
         tableBoundsY = max3(
-            k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT + k_BALL_RADIUS,
-            furthest_vE ? (vE2z + k_INNER_RADIUS_CORNER2) : (vEz + k_INNER_RADIUS_CORNER),
-            furthest_vF ? (vF2z + k_INNER_RADIUS_SIDE2) : (vFz + k_INNER_RADIUS_SIDE)
+            (float)(k_TABLE_HEIGHT + k_RAIL_DEPTH_HEIGHT) + k_BALL_RADIUS,
+            furthest_vE ? ((float)(vE2z + k_INNER_RADIUS_CORNER2)) : ((float)(vEz + k_INNER_RADIUS_CORNER)),
+            furthest_vF ? ((float)(vF2z + k_INNER_RADIUS_SIDE2)) : ((float)(vFz + k_INNER_RADIUS_SIDE))
         );
 
         caromEdgeX = pRx - k_BALL_RADIUS;
         caromEdgeZ = pOz - k_BALL_RADIUS;
 
-        float pMx = vAx + ADNx * k_CUSHION_RADIUS;
+        float pMx = (float)(vAx + (float)(ADNx * k_CUSHION_RADIUS));
 
-        float sideXdifA = vAx - pMx;
-        float sideXdifD = vDx - pMx;
-        float sideXdifN = pNx - pMx;
-        float sideXdifL = pLx - pMx;
-        float sideXdifK = pKx - pMx;
+        float sideXdifA = (float)(vAx - pMx);
+        float sideXdifD = (float)(vDx - pMx);
+        float sideXdifN = (float)(pNx - pMx);
+        float sideXdifL = (float)(pLx - pMx);
+        float sideXdifK = (float)(pKx - pMx);
         pNx += k_POCKET_RADIUS_SIDE;
         pMx = pNx;
         vAx = pMx + sideXdifA;
@@ -1930,12 +1973,12 @@ public class AdvancedPhysicsManager : MonoBehaviour
         pLx = pMx + sideXdifL;
         pKx = pMx + sideXdifK;
 
-        float widthXdifB = vBx - pPx;
-        pOx -= k_POCKET_WIDTH_CORNER;
+        float widthXdifB = (float)(vBx - pPx);
+        pOx = (float)(pOx - k_POCKET_WIDTH_CORNER);
         pPx = pOx;
         vBx = pPx + widthXdifB;
 
-        float heightZdifC = vCz - pQz;
+        float heightZdifC = (float)(vCz - pQz);
         pRz -= k_POCKET_HEIGHT_CORNER;
         pQz = pRz;
         vCz = pQz + heightZdifC;
@@ -1955,16 +1998,74 @@ public class AdvancedPhysicsManager : MonoBehaviour
         return m;
     }
 
-    private void rotate(Quaternion rotation, float ax, float ay, float az)
+    private void angleAxis(float degrees, float ax, float ay, float az)
     {
-        float qx = rotation.x, qy = rotation.y, qz = rotation.z, qw = rotation.w;
-        float x2 = qx * 2F, y2 = qy * 2F, z2 = qz * 2F;
-        float xx = qx * x2, yy = qy * y2, zz = qz * z2;
-        float xy = qx * y2, xz = qx * z2, yz = qy * z2;
-        float wx2 = qw * x2, wy2 = qw * y2, wz2 = qw * z2;
-        qrx = (1F - (yy + zz)) * ax + (xy - wz2) * ay + (xz + wy2) * az;
-        qry = (xy + wz2) * ax + (1F - (xx + zz)) * ay + (yz - wx2) * az;
-        qrz = (xz - wy2) * ax + (yz + wx2) * ay + (1F - (xx + yy)) * az;
+        float mag = Mathf.Sqrt((float)((float)(ax * ax) + (float)(ay * ay)) + (float)(az * az));
+        if (mag < 1E-06f)
+        {
+            rqx = 0f; rqy = 0f; rqz = 0f; rqw = 1f;
+            return;
+        }
+        float half = (float)((float)(degrees * Mathf.Deg2Rad) * 0.5f);
+        float s = (float)(Mathf.Sin(half) / mag);
+        rqx = ax * s; rqy = ay * s; rqz = az * s; rqw = Mathf.Cos(half);
+    }
+
+    private void lookRotationFlat(float x, float z)
+    {
+        float mag = Mathf.Sqrt((float)(x * x) + (float)(z * z));
+        rqx = 0f; rqz = 0f;
+        if (mag < 1E-06f)
+        {
+            rqy = 0f; rqw = 1f;
+            return;
+        }
+        x = (float)(x / mag); z = (float)(z / mag);
+        if (z > -0.5f)
+        {
+            rqw = Mathf.Sqrt((float)(1f + z) * 0.5f);
+            rqy = x / (float)(rqw * 2f);
+        }
+        else
+        {
+            rqy = Mathf.Sqrt((float)(1f - z) * 0.5f);
+            if (x < 0f)
+            {
+                rqy = -rqy;
+            }
+            rqw = x / (float)(rqy * 2f);
+        }
+    }
+
+    private void fromBack(float x, float y, float z)
+    {
+        float mag = Mathf.Sqrt((float)((float)(x * x) + (float)(y * y)) + (float)(z * z));
+        rqz = 0f;
+        if (mag < 1E-06f)
+        {
+            rqx = 0f; rqy = 0f; rqw = 1f;
+            return;
+        }
+        float w = (float)(1f - (float)(z / mag));
+        if (w < 1E-06f)
+        {
+            rqx = 1f; rqy = 0f; rqw = 0f;
+            return;
+        }
+        float cx = (float)(y / mag), cy = -((float)(x / mag));
+        float n = Mathf.Sqrt((float)((float)(cx * cx) + (float)(cy * cy)) + (float)(w * w));
+        rqx = cx / n; rqy = cy / n; rqw = w / n;
+    }
+
+    private void rotate(float qx, float qy, float qz, float qw, float ax, float ay, float az)
+    {
+        float x2 = (float)(qx * 2F), y2 = (float)(qy * 2F), z2 = (float)(qz * 2F);
+        float xx = (float)(qx * x2), yy = (float)(qy * y2), zz = (float)(qz * z2);
+        float xy = (float)(qx * y2), xz = (float)(qx * z2), yz = (float)(qy * z2);
+        float wx2 = (float)(qw * x2), wy2 = (float)(qw * y2), wz2 = (float)(qw * z2);
+        qrx = (float)((float)((float)(1F - (float)(yy + zz)) * ax) + (float)((float)(xy - wz2) * ay)) + (float)((float)(xz + wy2) * az);
+        qry = (float)((float)((float)(xy + wz2) * ax) + (float)((float)(1F - (float)(xx + zz)) * ay)) + (float)((float)(yz - wx2) * az);
+        qrz = (float)((float)((float)(xz - wy2) * ax) + (float)((float)(yz + wx2) * ay)) + (float)((float)(1F - (float)(xx + yy)) * az);
     }
 
     public void _ResetSimulationVariables()
@@ -2042,21 +2143,21 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
             if (table.canHitCueBall && !isContact)
             {
-                float sweep_time_ball = (cbx - cueLlposX) * cueDirX + (cby - cueLlposY) * cueDirY + (cbz - cueLlposZ) * cueDirZ;
-                float bx = cueLlposX - l2x, by = cueLlposY - l2y, bz = cueLlposZ - l2z;
+                float sweep_time_ball = (float)((float)((float)((float)(cbx - cueLlposX) * cueDirX) + (float)((float)(cby - cueLlposY) * cueDirY)) + (float)((float)(cbz - cueLlposZ) * cueDirZ));
+                float bx = (float)(cueLlposX - l2x), by = (float)(cueLlposY - l2y), bz = (float)(cueLlposZ - l2z);
 
-                if (sweep_time_ball > 0.0f && sweep_time_ball < Mathf.Sqrt(bx * bx + by * by + bz * bz))
+                if (sweep_time_ball > 0.0f && sweep_time_ball < Mathf.Sqrt((float)((float)(bx * bx) + (float)(by * by)) + (float)(bz * bz)))
                 {
-                    l2x = cueLlposX + cueDirX * sweep_time_ball;
-                    l2y = cueLlposY + cueDirY * sweep_time_ball;
-                    l2z = cueLlposZ + cueDirZ * sweep_time_ball;
+                    l2x = (float)(cueLlposX + (float)(cueDirX * sweep_time_ball));
+                    l2y = (float)(cueLlposY + (float)(cueDirY * sweep_time_ball));
+                    l2z = (float)(cueLlposZ + (float)(cueDirZ * sweep_time_ball));
                 }
 
-                float tx = l2x - cbx, ty = l2y - cby, tz = l2z - cbz;
-                if (tx * tx + ty * ty + tz * tz < k_BALL_RSQR)
+                float tx = (float)(l2x - cbx), ty = (float)(l2y - cby), tz = (float)(l2z - cbz);
+                if ((float)((float)((float)(tx * tx) + (float)(ty * ty)) + (float)(tz * tz)) < k_BALL_RSQR)
                 {
-                    float fx = l2x - cueLlposX, fy = l2y - cueLlposY, fz = l2z - cueLlposZ;
-                    float V0 = Mathf.Min(Mathf.Sqrt(fx * fx + fy * fy + fz * fz) / Time.fixedDeltaTime, 999.0f);
+                    float fx = (float)(l2x - cueLlposX), fy = (float)(l2y - cueLlposY), fz = (float)(l2z - cueLlposZ);
+                    float V0 = Mathf.Min(Mathf.Sqrt((float)((float)(fx * fx) + (float)(fy * fy)) + (float)(fz * fz)) / Time.fixedDeltaTime, 999.0f);
                     applyPhysics(V0);
 
                     table._TriggerCueBallHit();
@@ -2095,21 +2196,23 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
                     float V0 = 5;
                     float k_CUE_MASS = 0.5f;
-                    float F = 2 * k_BALL_MASS * V0 / (1 + k_BALL_MASS / k_CUE_MASS + 5 / (2 * k_BALL_RADIUS) * ((a * a) + (b * b) * (cosTheta * cosTheta) + (c * c) * (sinTheta * sinTheta) - 2 * b * c * cosTheta * sinTheta));
+                    float F = (float)((float)((float)(2 * k_BALL_MASS) * V0) / (float)((float)(1 + (float)(k_BALL_MASS / k_CUE_MASS)) + (float)((float)(5 / (float)(2 * k_BALL_RADIUS)) * (float)((float)((float)((float)(a * a) + (float)((float)(b * b) * (float)(cosTheta * cosTheta))) + (float)((float)(c * c) * (float)(sinTheta * sinTheta))) - (float)((float)((float)((float)(2 * b) * c) * cosTheta) * sinTheta)))));
 
-                    float vy0 = -F / k_BALL_MASS * cosTheta;
-                    float vz0 = -F / k_BALL_MASS * sinTheta;
+                    float vy0 = (float)((float)(-F / k_BALL_MASS) * cosTheta);
+                    float vz0 = (float)((float)(-F / k_BALL_MASS) * sinTheta);
 
                     float m_e = 0.02f;
 
-                    float aOverR = a / k_BALL_RADIUS;
-                    float alpha = -Mathf.Atan(
-                       (5f / 2f * a / k_BALL_RADIUS * Mathf.Sqrt(1f - (aOverR * aOverR))) /
-                       (1 + k_BALL_MASS / m_e + 5f / 2f * (1f - (aOverR * aOverR)))
-                    ) * 180 / Mathf.PI;
+                    float aOverR = (float)(a / k_BALL_RADIUS);
+                    float alpha = (float)((float)(-Mathf.Atan(
+                       (float)((float)((float)(5f / 2f * a) / k_BALL_RADIUS) * Mathf.Sqrt(1f - (float)(aOverR * aOverR))) /
+                       (float)((float)(1 + (float)(k_BALL_MASS / m_e)) + (float)(5f / 2f * (float)(1f - (float)(aOverR * aOverR))))
+                    ) * 180) / Mathf.PI);
 
-                    rotate(Quaternion.FromToRotation(Vector3.back, new Vector3(cueJX, cueJY, cueJZ)), -0f, vz0, -vy0);
-                    rotate(Quaternion.AngleAxis(alpha, up), qrx, qry, qrz);
+                    fromBack(cueJX, cueJY, cueJZ);
+                    rotate(rqx, rqy, rqz, rqw, -0f, vz0, -vy0);
+                    angleAxis(alpha, up.x, up.y, up.z);
+                    rotate(rqx, rqy, rqz, rqw, qrx, qry, qrz);
 
                     cue_fdir = Mathf.Atan2(qrz, qrx);
 
@@ -2135,35 +2238,35 @@ public class AdvancedPhysicsManager : MonoBehaviour
 
     private void solveCueContact(float qx, float qy, float qz, float ox, float oy, float oz, float ux, float uy, float uz)
     {
-        float upSq = ux * ux + uy * uy + uz * uz;
+        float upSq = (float)((float)((float)(ux * ux) + (float)(uy * uy)) + (float)(uz * uz));
         if (upSq < float.Epsilon)
         {
             cueJX = -qx; cueJY = -qy; cueJZ = -qz;
         }
         else
         {
-            float dot = qx * ux + qy * uy + qz * uz;
-            cueJX = -(qx - ux * dot / upSq); cueJY = -(qy - uy * dot / upSq); cueJZ = -(qz - uz * dot / upSq);
+            float dot = (float)((float)((float)(qx * ux) + (float)(qy * uy)) + (float)(qz * uz));
+            cueJX = -((float)(qx - (float)((float)(ux * dot) / upSq))); cueJY = -((float)(qy - (float)((float)(uy * dot) / upSq))); cueJZ = -((float)(qz - (float)((float)(uz * dot) / upSq)));
         }
 
-        float ix = cueJY * uz - cueJZ * uy;
-        float iy = cueJZ * ux - cueJX * uz;
-        float iz = cueJX * uy - cueJY * ux;
-        float iMag = Mathf.Sqrt(ix * ix + iy * iy + iz * iz);
+        float ix = (float)((float)(cueJY * uz) - (float)(cueJZ * uy));
+        float iy = (float)((float)(cueJZ * ux) - (float)(cueJX * uz));
+        float iz = (float)((float)(cueJX * uy) - (float)(cueJY * ux));
+        float iMag = Mathf.Sqrt((float)((float)(ix * ix) + (float)(iy * iy)) + (float)(iz * iz));
         float nx, ny, nz;
         if (iMag > 1E-05f)
         {
-            nx = ix / iMag; ny = iy / iMag; nz = iz / iMag;
+            nx = (float)(ix / iMag); ny = (float)(iy / iMag); nz = (float)(iz / iMag);
         }
         else
         {
             nx = 0f; ny = 0f; nz = 0f;
         }
-        float planeDistance = -(nx * ox + ny * oy + nz * oz);
+        float planeDistance = -((float)((float)((float)(nx * ox) + (float)(ny * oy)) + (float)(nz * oz)));
 
         float Qx = cueHitX, Qy = cueHitY, Qz = cueHitZ;
-        float rx = Qx - ox, ry = Qy - oy, rz = Qz - oz;
-        float qSq = qx * qx + qy * qy + qz * qz;
+        float rx = (float)(Qx - ox), ry = (float)(Qy - oy), rz = (float)(Qz - oz);
+        float qSq = (float)((float)((float)(qx * qx) + (float)(qy * qy)) + (float)(qz * qz));
         float fx, fy, fz;
         if (qSq < float.Epsilon)
         {
@@ -2171,24 +2274,24 @@ public class AdvancedPhysicsManager : MonoBehaviour
         }
         else
         {
-            float dot = rx * qx + ry * qy + rz * qz;
-            fx = rx - qx * dot / qSq; fy = ry - qy * dot / qSq; fz = rz - qz * dot / qSq;
+            float dot = (float)((float)((float)(rx * qx) + (float)(ry * qy)) + (float)(rz * qz));
+            fx = (float)(rx - (float)((float)(qx * dot) / qSq)); fy = (float)(ry - (float)((float)(qy * dot) / qSq)); fz = (float)(rz - (float)((float)(qz * dot) / qSq));
         }
-        float fMag = Mathf.Sqrt(fx * fx + fy * fy + fz * fz);
-        if (fMag / k_BALL_RADIUS > CueMaxHitRadius)
+        float fMag = Mathf.Sqrt((float)((float)(fx * fx) + (float)(fy * fy)) + (float)(fz * fz));
+        if ((float)(fMag / k_BALL_RADIUS) > CueMaxHitRadius)
         {
             float tx, ty, tz;
             if (fMag > 1E-05f)
             {
-                tx = fx / fMag; ty = fy / fMag; tz = fz / fMag;
+                tx = (float)(fx / fMag); ty = (float)(fy / fMag); tz = (float)(fz / fMag);
             }
             else
             {
                 tx = 0f; ty = 0f; tz = 0f;
             }
-            float sx = (ox + tx * k_BALL_RADIUS * CueMaxHitRadius) - qx * k_BALL_DIAMETRE;
-            float sy = (oy + ty * k_BALL_RADIUS * CueMaxHitRadius) - qy * k_BALL_DIAMETRE;
-            float sz = (oz + tz * k_BALL_RADIUS * CueMaxHitRadius) - qz * k_BALL_DIAMETRE;
+            float sx = (float)((float)(ox + (float)((float)(tx * k_BALL_RADIUS) * CueMaxHitRadius)) - (float)(qx * k_BALL_DIAMETRE));
+            float sy = (float)((float)(oy + (float)((float)(ty * k_BALL_RADIUS) * CueMaxHitRadius)) - (float)(qy * k_BALL_DIAMETRE));
+            float sz = (float)((float)(oz + (float)((float)(tz * k_BALL_RADIUS) * CueMaxHitRadius)) - (float)(qz * k_BALL_DIAMETRE));
             float[] r = ray;
             r[BasisSphereCastShim.RayOriginX] = sx;
             r[BasisSphereCastShim.RayOriginY] = sy;
@@ -2204,11 +2307,11 @@ public class AdvancedPhysicsManager : MonoBehaviour
         }
         cueQX = Qx; cueQY = Qy; cueQZ = Qz;
 
-        cueA = (nx * Qx + ny * Qy + nz * Qz) + planeDistance;
+        cueA = (float)((float)((float)(nx * Qx) + (float)(ny * Qy)) + (float)(nz * Qz)) + planeDistance;
         cueB = Qy - oy;
-        cueC = Mathf.Sqrt(k_BALL_RADIUS * k_BALL_RADIUS - cueA * cueA - cueB * cueB);
+        cueC = Mathf.Sqrt((float)((float)(k_BALL_RADIUS * k_BALL_RADIUS) - (float)(cueA * cueA)) - (float)(cueB * cueB));
 
-        float adj = Mathf.Sqrt(qx * qx + qz * qz);
+        float adj = Mathf.Sqrt((float)(qx * qx) + (float)(qz * qz));
         float opp = qy;
         cueTheta = -Mathf.Atan(opp / adj);
 
@@ -2232,27 +2335,27 @@ public class AdvancedPhysicsManager : MonoBehaviour
         float a = cueA, b = cueB, c = cueC, theta = cueTheta, cosTheta = cueCos, sinTheta = cueSin;
 
         float k_CUE_MASS = 0.5f;
-        float F = 2 * k_BALL_MASS * V0 / (1 + k_BALL_MASS / k_CUE_MASS + 5 / (2 * k_BALL_RADIUS) * ((a * a) + (b * b) * (cosTheta * cosTheta) + (c * c) * (sinTheta * sinTheta) - 2 * b * c * cosTheta * sinTheta));
-        table._LogWarn("cue ball was hit at (" + a.ToString("F2") + "," + b.ToString("F2") + "," + c.ToString("F2") + ") with angle " + theta * Mathf.Rad2Deg + " and initial velocity " + V0.ToString("F2") + "m/s");
+        float F = (float)((float)((float)(2 * k_BALL_MASS) * V0) / (float)((float)(1 + (float)(k_BALL_MASS / k_CUE_MASS)) + (float)((float)(5 / (float)(2 * k_BALL_RADIUS)) * (float)((float)((float)((float)(a * a) + (float)((float)(b * b) * (float)(cosTheta * cosTheta))) + (float)((float)(c * c) * (float)(sinTheta * sinTheta))) - (float)((float)((float)((float)(2 * b) * c) * cosTheta) * sinTheta)))));
+        table._LogWarn("cue ball was hit at (" + a.ToString("F2") + "," + b.ToString("F2") + "," + c.ToString("F2") + ") with angle " + (float)(theta * Mathf.Rad2Deg) + " and initial velocity " + V0.ToString("F2") + "m/s");
 
-        float I = 2f / 5f * k_BALL_MASS * (k_BALL_RADIUS * k_BALL_RADIUS);
-        float velY = -F / k_BALL_MASS * cosTheta;
-        float velZ = -F / k_BALL_MASS * sinTheta;
-        float invI = 1 / I;
-        float spinX = (-c * F * sinTheta + b * F * cosTheta) * invI;
-        float spinY = (a * F * sinTheta) * invI;
-        float spinZ = (-a * F * cosTheta) * invI;
+        float I = (float)((float)(2f / 5f * k_BALL_MASS) * (float)(k_BALL_RADIUS * k_BALL_RADIUS));
+        float velY = (float)((float)(-F / k_BALL_MASS) * cosTheta);
+        float velZ = (float)((float)(-F / k_BALL_MASS) * sinTheta);
+        float invI = (float)(1 / I);
+        float spinX = (float)((float)((float)((float)(-c * F) * sinTheta) + (float)((float)(b * F) * cosTheta)) * invI);
+        float spinY = (float)((float)((float)(a * F) * sinTheta) * invI);
+        float spinZ = (float)((float)((float)(-a * F) * cosTheta) * invI);
 
         spinX = -spinX;
         table._LogWarn("initial cue ball velocities are v=" + new Vector3(0, velY, velZ) + ", w=" + new Vector3(spinX, spinY, spinZ));
 
         float m_e = 0.02f;
 
-        float aOverR = a / k_BALL_RADIUS;
-        float alpha = -Mathf.Atan(
-            (5f / 2f * a / k_BALL_RADIUS * Mathf.Sqrt(1f - (aOverR * aOverR))) /
-            (1 + k_BALL_MASS / m_e + 5f / 2f * (1f - (aOverR * aOverR)))
-        ) * 180 / Mathf.PI;
+        float aOverR = (float)(a / k_BALL_RADIUS);
+        float alpha = (float)((float)(-Mathf.Atan(
+            (float)((float)((float)(5f / 2f * a) / k_BALL_RADIUS) * Mathf.Sqrt(1f - (float)(aOverR * aOverR))) /
+            (float)((float)(1 + (float)(k_BALL_MASS / m_e)) + (float)(5f / 2f * (float)(1f - (float)(aOverR * aOverR))))
+        ) * 180) / Mathf.PI);
 
         float rvy = velZ;
         if (rvy > 0)
@@ -2261,11 +2364,13 @@ public class AdvancedPhysicsManager : MonoBehaviour
             table._Log("prevented scooping");
         }
 
-        Quaternion r = Quaternion.FromToRotation(Vector3.back, new Vector3(cueJX, cueJY, cueJZ));
-        rotate(r, spinX, -spinZ, spinY);
+        fromBack(cueJX, cueJY, cueJZ);
+        float rX = rqx, rY = rqy, rZ = rqz, rW = rqw;
+        rotate(rX, rY, rZ, rW, spinX, -spinZ, spinY);
         Vector3 w = new Vector3(qrx, qry, qrz);
-        rotate(r, -0f, rvy, -velY);
-        rotate(Quaternion.AngleAxis(alpha, up), qrx, qry, qrz);
+        rotate(rX, rY, rZ, rW, -0f, rvy, -velY);
+        angleAxis(alpha, up.x, up.y, up.z);
+        rotate(rqx, rqy, rqz, rqw, qrx, qry, qrz);
 
         table.ballsV[0] = new Vector3(qrx, qry, qrz);
         table.ballsW[0] = w;
